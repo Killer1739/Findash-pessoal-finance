@@ -1038,10 +1038,11 @@
             position: absolute;
             top: 50%;
             left: 50%;
-            width: 240%;
-            height: 240%;
+            width: 150%;
+            aspect-ratio: 1 / 1;
             background: conic-gradient(from 0deg, #a855f7, #ec4899, #38bdf8, #818cf8, #e879f9, #a855f7);
-            animation: fdMonthAuroraSpin 5s linear infinite;
+            animation: fdMonthAuroraSpin 12s linear infinite;
+            will-change: transform;
             z-index: -2;
             pointer-events: none;
         }
@@ -1067,6 +1068,10 @@
             position: relative;
             z-index: 1;
         }
+        /* Cor do nome do mês acompanhando a saúde financeira */
+        #currentMonthLabel {
+            transition: color 0.65s ease;
+        }
 
         /* Setas animadas */
         .month-nav-btn {
@@ -1088,10 +1093,10 @@
 
         /* Efeito Slide ao trocar de mês */
         #currentMonthWrap.slide-next {
-            animation: fdMonthSlideNext 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+            animation: fdMonthSlideNext 0.65s cubic-bezier(0.16, 1, 0.3, 1);
         }
         #currentMonthWrap.slide-prev {
-            animation: fdMonthSlidePrev 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+            animation: fdMonthSlidePrev 0.65s cubic-bezier(0.16, 1, 0.3, 1);
         }
 
         /* Cor do texto do mês sincronizada com o porquinho */
@@ -1159,6 +1164,150 @@
             opacity: 0 !important;
             cursor: pointer !important;
             z-index: 2 !important;
+        }
+        /* --- BOTÕES COM "PESO" DE TOQUE (TACTILE PRESS) --- */
+        button:not(#openNewTransactionBtn):not(#prevMonthBtn):not(#nextMonthBtn),
+        .nav-item,
+        .header-action-btn,
+        .edit-mode-bar-btn {
+            transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), filter 0.15s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+            will-change: transform;
+        }
+
+        button:not(#openNewTransactionBtn):not(#prevMonthBtn):not(#nextMonthBtn):active,
+        .nav-item:active,
+        .header-action-btn:active,
+        .edit-mode-bar-btn:active {
+            transform: scale(0.94) translateY(1px);
+            filter: brightness(0.92);
+        }
+
+        /* Feedback mais firme nos botões principais de ação */
+        #userProfileTrigger:active {
+            transform: scale(0.97) translateY(1px);
+        }
+        /* --- BARRINHA DE PROGRESSO DOS CARDS (GASTOS / SOBRA) --- */
+        .kpi-progress-track {
+            width: 100%;
+            height: 6px;
+            border-radius: 999px;
+            background: rgba(148, 163, 184, 0.16);
+            overflow: hidden;
+        }
+        html:not(.dark) .kpi-progress-track {
+            background: rgba(15, 23, 42, 0.08);
+        }
+        .kpi-progress-fill {
+            height: 100%;
+            border-radius: 999px;
+            transition: width 0.95s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .kpi-progress-rose {
+            background: linear-gradient(90deg, #f43f5e, #fb7185);
+            box-shadow: 0 0 10px rgba(244, 63, 94, 0.45);
+        }
+        .kpi-progress-emerald {
+            background: linear-gradient(90deg, #10b981, #34d399);
+            box-shadow: 0 0 10px rgba(16, 185, 129, 0.45);
+        }
+        .kpi-progress-amber {
+            background: linear-gradient(90deg, #f59e0b, #fbbf24);
+            box-shadow: 0 0 10px rgba(245, 158, 11, 0.45);
+        }
+        /* --- CASCATA SUAVE & AGRUPAMENTO POR DATA (EXTRATO) --- */
+        @keyframes fdTxFadeSlide {
+            from { opacity: 0; transform: translateY(8px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        .tx-anim-in {
+            animation: fdTxFadeSlide 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+        .tx-date-header {
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            opacity: 0.55;
+            padding: 8px 6px 2px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .tx-date-header::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(90deg, rgba(168, 85, 247, 0.28), transparent);
+        }
+        /* --- ROLAGEM CONTÍNUA DO EXTRATO PARA A PÁGINA --- */
+        #extratoView {
+            overscroll-behavior-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        /* --- ALÇA DE REDIMENSIONAMENTO (EXTRATO) --- */
+        #extratoResizeHandle {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 8px;
+            padding: 8px 0 4px;
+            border-top: 1px dashed rgba(168, 85, 247, 0.35);
+            cursor: ns-resize;
+            touch-action: none;
+            user-select: none;
+            -webkit-user-select: none;
+            color: #c084fc;
+            font-size: 10px;
+            font-weight: 600;
+            letter-spacing: 0.02em;
+            transition: opacity 0.2s ease, background-color 0.2s ease;
+            border-radius: 0 0 12px 12px;
+        }
+        body.edit-mode #extratoResizeHandle {
+            display: flex;
+        }
+        #extratoResizeHandle:hover,
+        #extratoResizeHandle.is-resizing {
+            background: rgba(168, 85, 247, 0.12);
+        }
+        #extratoResizeHandle .resize-pill {
+            width: 36px;
+            height: 4px;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #a855f7, #ec4899);
+            box-shadow: 0 0 10px rgba(168, 85, 247, 0.55);
+        }
+        html:not(.dark) #extratoResizeHandle {
+            color: #7e22ce;
+        }
+        /* Fluidez do acordeão de Gastos/Ganhos por Categoria */
+        .cat-details-wrap {
+            display: grid;
+            grid-template-rows: 0fr;
+            opacity: 0;
+            transition: grid-template-rows 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+        }
+        .cat-details-wrap > .cat-details-inner {
+            overflow: hidden;
+        }
+        .cat-details-wrap.is-open {
+            grid-template-rows: 1fr;
+            opacity: 1;
+        }
+        .cat-item-anim {
+            opacity: 0;
+            transform: translateY(8px);
+        }
+        .cat-details-wrap.is-open .cat-item-anim {
+            animation: fdCatItemIn 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            animation-delay: var(--cat-delay, 0ms);
+        }
+        @keyframes fdCatItemIn {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
     </style>
 </head>
@@ -1335,7 +1484,9 @@
                         <h2 class="text-lg sm:text-xl lg:text-2xl font-bold truncate" id="totalExpensesDisplay">R$ 0,00</h2>
                         <div class="flex flex-col mt-1">
                             <p class="text-[11px] opacity-75"><span id="expensePercentDisplay" class="font-medium text-rose-500">0%</span> da renda</p>
-                            <p class="text-[10px] opacity-60 mt-0.5" title="De domingo a sábado da semana atual"><i class="fa-solid fa-calendar-week text-[9px] mr-1"></i>Nesta semana: <span id="weeklySpentDisplay" class="font-medium text-rose-400">R$ 0,00</span></p>
+                            <div class="kpi-progress-track mt-2.5">
+                                <div id="expenseProgressBar" class="kpi-progress-fill kpi-progress-rose" style="width: 0%;"></div>
+                            </div>
                         </div>
                     </div>
 
@@ -1346,7 +1497,12 @@
                             <div class="w-7 h-7 rounded-xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center shrink-0"><i class="fa-solid fa-piggy-bank text-[10px]"></i></div>
                         </div>
                         <h2 class="text-lg sm:text-xl lg:text-2xl font-bold truncate" id="remainingBalanceDisplay">R$ 0,00</h2>
-                        <p class="text-[11px] mt-1 opacity-75"><span id="savingsPercentDisplay" class="font-medium text-emerald-500">0%</span> poupada</p>
+                        <div class="flex flex-col mt-1">
+                            <p class="text-[11px] opacity-75"><span id="savingsPercentDisplay" class="font-medium text-emerald-500">0%</span> poupada</p>
+                            <div class="kpi-progress-track mt-2.5">
+                                <div id="savingsProgressBar" class="kpi-progress-fill kpi-progress-emerald" style="width: 0%;"></div>
+                            </div>
+                        </div>
                     </div>
                 </section>
 
@@ -1400,13 +1556,17 @@
                             <p id="filtersSummary" class="col-span-2 text-[11px] opacity-70"></p>
                         </div>
 
-                        <div id="extratoView" class="overflow-y-auto pr-1" style="max-height: 200px;">
+                        <div id="extratoView" class="overflow-y-auto pr-1" style="max-height: 340px;">
                             <ul id="expensesList" class="space-y-2">
                                 <li class="text-center opacity-50 py-6" id="emptyStateMsg">
                                     <i class="fa-solid fa-receipt text-xl mb-2 opacity-35"></i>
                                     <p class="text-xs">Nenhum lançamento encontrado.</p>
                                 </li>
                             </ul>
+                        </div>
+                        <div id="extratoResizeHandle" title="Arraste para ajustar a altura da lista">
+                            <span class="resize-pill"></span>
+                            <span id="extratoResizeLabel">Arraste para redimensionar</span>
                         </div>
 
                         <div id="raioXView" class="hidden flex-col gap-3 py-1">
@@ -1736,21 +1896,24 @@
         </main>
     </div>
 
-    <div id="profileModal" class="fixed inset-0 bg-black/60 backdrop-blur-md z-[100] hidden flex justify-center items-center opacity-0 transition-opacity duration-300 p-4">
-        <div class="glass-panel w-full max-w-sm p-5 transform scale-95 transition-transform duration-300">
-            <div class="flex justify-between items-center mb-5">
-                <h3 id="profileModalTitle" class="text-lg font-bold">Novo Perfil</h3>
-                <button id="closeProfileModal" class="opacity-70 hover:opacity-100 transition"><i class="fa-solid fa-xmark text-lg"></i></button>
+   <div id="profileModal" class="fixed inset-0 bg-black/60 backdrop-blur-md z-[100] hidden flex justify-center items-center opacity-0 transition-opacity duration-500 p-4">
+        <div class="glass-panel w-full max-w-sm p-5 transform scale-95 transition-transform duration-500">
+            <div class="flex justify-between items-start mb-4 gap-3">
+                <div>
+                    <h3 id="profileModalTitle" class="text-lg font-bold flex items-center gap-2"><i class="fa-solid fa-user-plus text-indigo-400 text-sm"></i> Novo Perfil</h3>
+                    <p class="text-[11px] opacity-60 mt-0.5">Configure o nome, ícone e segurança</p>
+                </div>
+                <button type="button" id="closeProfileModal" class="w-8 h-8 rounded-xl bg-black/5 dark:bg-white/5 hover:bg-black/10 dark:hover:bg-white/10 opacity-75 hover:opacity-100 transition flex items-center justify-center shrink-0"><i class="fa-solid fa-xmark text-sm"></i></button>
             </div>
             <form id="profileForm" class="space-y-3.5">
                 <input type="hidden" id="profileModalMode" value="create">
                 <div>
-                    <label class="block text-xs opacity-70 mb-1">Nome do Perfil / Conta</label>
-                    <input type="text" id="profileNameInput" required placeholder="Ex: Finanças da Família..." class="w-full px-3.5 py-2.5 bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 rounded-2xl text-xs outline-none focus:border-indigo-500 transition">
+                    <label class="block text-[10px] uppercase tracking-wider opacity-60 font-semibold mb-1">Nome do Perfil / Conta</label>
+                    <input type="text" id="profileNameInput" required placeholder="Ex: Finanças da Família..." class="w-full px-3.5 py-2.5 bg-black/5 dark:bg-white/[0.04] border border-black/10 dark:border-white/10 focus:border-indigo-500/50 rounded-2xl text-xs outline-none transition">
                 </div>
                 <div>
-                    <label class="block text-xs opacity-70 mb-1">Avatar / Ícone</label>
-                    <select id="profileAvatarInput" class="w-full px-3.5 py-2.5 bg-white dark:bg-[#1e293b] border border-black/10 dark:border-white/10 rounded-2xl text-xs outline-none appearance-none">
+                    <label class="block text-[10px] uppercase tracking-wider opacity-60 font-semibold mb-1">Avatar / Ícone</label>
+                    <select id="profileAvatarInput" class="w-full px-3.5 py-2.5 bg-white dark:bg-[#1e293b] border border-black/10 dark:border-white/10 focus:border-indigo-500/50 rounded-2xl text-xs outline-none appearance-none transition">
                         <option value="👤">👤 Pessoa</option>
                         <option value="💼">💼 Trabalho</option>
                         <option value="🏠">🏠 Família</option>
@@ -1760,116 +1923,129 @@
                     </select>
                 </div>
                 <div>
-                    <label class="block text-xs opacity-70 mb-1">Senha de Acesso (Opcional)</label>
-                    <input type="password" id="profilePasswordInput" placeholder="Deixe em branco sem senha..." class="w-full px-3.5 py-2.5 bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 rounded-2xl text-xs outline-none focus:border-indigo-500 transition">
+                    <label class="block text-[10px] uppercase tracking-wider opacity-60 font-semibold mb-1">Senha de Acesso (Opcional)</label>
+                    <input type="password" id="profilePasswordInput" placeholder="Deixe em branco sem senha..." class="w-full px-3.5 py-2.5 bg-black/5 dark:bg-white/[0.04] border border-black/10 dark:border-white/10 focus:border-indigo-500/50 rounded-2xl text-xs outline-none transition">
                 </div>
-                <button type="submit" class="w-full py-3 mt-1 bg-indigo-600 hover:bg-indigo-500 text-white rounded-2xl font-bold text-xs shadow-lg transition">Salvar Perfil</button>
+                <button type="submit" class="w-full py-3 mt-1 bg-indigo-600 hover:bg-indigo-500 text-white rounded-2xl font-bold text-xs shadow-lg shadow-indigo-500/25 transition">Salvar Perfil</button>
             </form>
         </div>
     </div>
 
     <!-- GITHUB SYNC MODAL -->
-    <div id="githubSyncModal" class="fixed inset-0 bg-black/60 backdrop-blur-md z-[100] hidden flex justify-center items-center opacity-0 transition-opacity duration-300 p-4">
-        <div class="glass-panel w-full max-w-sm p-5 transform scale-95 transition-transform duration-300">
-            <div class="flex justify-between items-center mb-4">
-                <h3 class="text-lg font-bold flex items-center gap-2"><i class="fa-brands fa-github"></i> Sincronizar com GitHub</h3>
-                <button id="closeGithubSyncModal" class="opacity-70 hover:opacity-100 transition"><i class="fa-solid fa-xmark text-lg"></i></button>
+    <div id="githubSyncModal" class="fixed inset-0 bg-black/60 backdrop-blur-md z-[100] hidden flex justify-center items-center opacity-0 transition-opacity duration-500 p-4">
+        <div class="glass-panel w-full max-w-sm p-5 transform scale-95 transition-transform duration-500">
+            <div class="flex justify-between items-start mb-4 gap-3">
+                <div>
+                    <h3 class="text-lg font-bold flex items-center gap-2"><i class="fa-brands fa-github text-indigo-400"></i> Sincronizar GitHub</h3>
+                    <p class="text-[11px] opacity-60 mt-0.5">Backup e restauração em repositório JSON</p>
+                </div>
+                <button type="button" id="closeGithubSyncModal" class="w-8 h-8 rounded-xl bg-black/5 dark:bg-white/5 hover:bg-black/10 dark:hover:bg-white/10 opacity-75 hover:opacity-100 transition flex items-center justify-center shrink-0"><i class="fa-solid fa-xmark text-sm"></i></button>
             </div>
 
-            <p class="text-[11px] opacity-70 mb-4 leading-relaxed">
+            <p class="text-[11px] opacity-75 mb-4 leading-relaxed px-3 py-2.5 rounded-2xl bg-indigo-500/10 border border-indigo-500/20">
                 Seus dados são salvos como um arquivo JSON num repositório seu no GitHub. Use um <strong>token de acesso pessoal (fine-grained)</strong>, com permissão de "Contents: Read and write" restrita apenas a esse repositório. O token fica salvo somente neste navegador — não use em computadores/celulares compartilhados.
             </p>
 
             <form id="githubSyncForm" class="space-y-3">
                 <div>
-                    <label class="block text-xs opacity-70 mb-1">Personal Access Token</label>
-                    <input type="password" id="ghToken" placeholder="ghp_..." class="w-full px-3.5 py-2.5 bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 rounded-2xl text-xs outline-none focus:border-indigo-500 transition">
+                    <label class="block text-[10px] uppercase tracking-wider opacity-60 font-semibold mb-1">Personal Access Token</label>
+                    <input type="password" id="ghToken" placeholder="ghp_..." class="w-full px-3.5 py-2.5 bg-black/5 dark:bg-white/[0.04] border border-black/10 dark:border-white/10 focus:border-indigo-500/50 rounded-2xl text-xs outline-none transition">
                 </div>
-                <div class="grid grid-cols-2 gap-2">
+                <div class="grid grid-cols-2 gap-2.5">
                     <div>
-                        <label class="block text-xs opacity-70 mb-1">Usuário/Org</label>
-                        <input type="text" id="ghOwner" placeholder="seu-usuario" class="w-full px-3.5 py-2.5 bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 rounded-2xl text-xs outline-none focus:border-indigo-500 transition">
+                        <label class="block text-[10px] uppercase tracking-wider opacity-60 font-semibold mb-1">Usuário/Org</label>
+                        <input type="text" id="ghOwner" placeholder="seu-usuario" class="w-full px-3.5 py-2.5 bg-black/5 dark:bg-white/[0.04] border border-black/10 dark:border-white/10 focus:border-indigo-500/50 rounded-2xl text-xs outline-none transition">
                     </div>
                     <div>
-                        <label class="block text-xs opacity-70 mb-1">Repositório</label>
-                        <input type="text" id="ghRepo" placeholder="meus-backups" class="w-full px-3.5 py-2.5 bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 rounded-2xl text-xs outline-none focus:border-indigo-500 transition">
+                        <label class="block text-[10px] uppercase tracking-wider opacity-60 font-semibold mb-1">Repositório</label>
+                        <input type="text" id="ghRepo" placeholder="meus-backups" class="w-full px-3.5 py-2.5 bg-black/5 dark:bg-white/[0.04] border border-black/10 dark:border-white/10 focus:border-indigo-500/50 rounded-2xl text-xs outline-none transition">
                     </div>
                 </div>
-                <div class="grid grid-cols-2 gap-2">
+                <div class="grid grid-cols-2 gap-2.5">
                     <div>
-                        <label class="block text-xs opacity-70 mb-1">Branch</label>
-                        <input type="text" id="ghBranch" placeholder="main" class="w-full px-3.5 py-2.5 bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 rounded-2xl text-xs outline-none focus:border-indigo-500 transition">
+                        <label class="block text-[10px] uppercase tracking-wider opacity-60 font-semibold mb-1">Branch</label>
+                        <input type="text" id="ghBranch" placeholder="main" class="w-full px-3.5 py-2.5 bg-black/5 dark:bg-white/[0.04] border border-black/10 dark:border-white/10 focus:border-indigo-500/50 rounded-2xl text-xs outline-none transition">
                     </div>
                     <div>
-                        <label class="block text-xs opacity-70 mb-1">Caminho do arquivo</label>
-                        <input type="text" id="ghPath" placeholder="findash-backup.json" class="w-full px-3.5 py-2.5 bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 rounded-2xl text-xs outline-none focus:border-indigo-500 transition">
+                        <label class="block text-[10px] uppercase tracking-wider opacity-60 font-semibold mb-1">Caminho do arquivo</label>
+                        <input type="text" id="ghPath" placeholder="findash-backup.json" class="w-full px-3.5 py-2.5 bg-black/5 dark:bg-white/[0.04] border border-black/10 dark:border-white/10 focus:border-indigo-500/50 rounded-2xl text-xs outline-none transition">
                     </div>
                 </div>
 
-                <button type="submit" class="w-full py-2.5 bg-black/10 dark:bg-white/10 hover:bg-black/20 dark:hover:bg-white/20 rounded-2xl font-semibold text-xs transition">Salvar configurações</button>
+                <button type="submit" class="w-full py-2.5 bg-black/5 dark:bg-white/[0.06] hover:bg-black/10 dark:hover:bg-white/10 border border-black/10 dark:border-white/10 rounded-2xl font-semibold text-xs transition">Salvar configurações</button>
             </form>
 
-            <div class="grid grid-cols-2 gap-2 mt-3">
-                <button id="ghPushBtn" class="py-3 bg-indigo-600 hover:bg-indigo-500 text-white rounded-2xl font-bold text-xs shadow-lg transition flex items-center justify-center gap-1.5"><i class="fa-solid fa-cloud-arrow-up"></i> Enviar agora</button>
-                <button id="ghPullBtn" class="py-3 bg-black/10 dark:bg-white/10 hover:bg-black/20 dark:hover:bg-white/20 rounded-2xl font-bold text-xs transition flex items-center justify-center gap-1.5"><i class="fa-solid fa-cloud-arrow-down"></i> Baixar agora</button>
+            <div class="grid grid-cols-2 gap-2.5 mt-3">
+                <button type="button" id="ghPushBtn" class="py-3 bg-indigo-600 hover:bg-indigo-500 text-white rounded-2xl font-bold text-xs shadow-lg shadow-indigo-500/25 transition flex items-center justify-center gap-1.5"><i class="fa-solid fa-cloud-arrow-up"></i> Enviar agora</button>
+                <button type="button" id="ghPullBtn" class="py-3 bg-black/5 dark:bg-white/[0.06] hover:bg-black/10 dark:hover:bg-white/10 border border-black/10 dark:border-white/10 rounded-2xl font-bold text-xs transition flex items-center justify-center gap-1.5"><i class="fa-solid fa-cloud-arrow-down"></i> Baixar agora</button>
             </div>
-            <button type="button" id="ghRestoreBtn" style="display:none" class="w-full mt-2 py-2.5 bg-amber-500/10 hover:bg-amber-500/20 text-amber-500 rounded-2xl font-bold text-xs transition items-center justify-center gap-1.5"><i class="fa-solid fa-rotate-left"></i> Restaurar cópia de antes do último download</button>
+            <button type="button" id="ghRestoreBtn" style="display:none" class="w-full mt-2.5 py-2.5 bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 border border-amber-500/20 rounded-2xl font-bold text-xs transition items-center justify-center gap-1.5"><i class="fa-solid fa-rotate-left"></i> Restaurar cópia de antes do último download</button>
 
-            <p id="githubSyncStatus" class="text-xs mt-3 opacity-70"></p>
+            <p id="githubSyncStatus" class="text-[11px] mt-3 opacity-75"></p>
         </div>
     </div>
 
     <!-- PROFILE LOGIN / PASSWORD VERIFICATION MODAL -->
-    <div id="profileLoginModal" class="fixed inset-0 bg-black/70 backdrop-blur-md z-[120] hidden flex justify-center items-center opacity-0 transition-opacity duration-300 p-4">
-        <div class="glass-panel w-full max-w-sm p-6 transform scale-95 transition-transform duration-300 text-center">
-            <div id="loginAvatarDisplay" class="w-16 h-16 rounded-2xl bg-indigo-600/20 text-indigo-500 flex items-center justify-center text-3xl mx-auto mb-3 shadow-[0_0_20px_rgba(79,70,229,0.3)]">👤</div>
+    <div id="profileLoginModal" class="fixed inset-0 bg-black/70 backdrop-blur-md z-[120] hidden flex justify-center items-center opacity-0 transition-opacity duration-500 p-4">
+        <div class="glass-panel w-full max-w-sm p-6 transform scale-95 transition-transform duration-500 text-center">
+            <div id="loginAvatarDisplay" class="w-16 h-16 rounded-2xl bg-indigo-500/15 border border-indigo-500/25 text-indigo-400 flex items-center justify-center text-3xl mx-auto mb-3 shadow-[0_0_24px_rgba(99,102,241,0.28)]">👤</div>
             <h3 id="loginProfileTitle" class="text-lg font-bold mb-1">Entrar no Perfil</h3>
-            <p class="text-xs opacity-70 mb-5">Digite a senha cadastrada para acessar</p>
+            <p class="text-[11px] opacity-60 mb-5">Digite a senha cadastrada para acessar</p>
             
             <form id="profileLoginForm" class="space-y-4">
                 <input type="hidden" id="loginTargetProfileId">
                 <div class="relative">
-                    <input type="password" id="loginPasswordInput" required placeholder="Senha de acesso..." class="w-full px-4 py-3 bg-black/10 dark:bg-white/5 border border-black/10 dark:border-white/10 rounded-2xl text-xs outline-none focus:border-indigo-500 transition text-center font-bold tracking-widest">
+                    <input type="password" id="loginPasswordInput" required placeholder="Senha de acesso..." class="w-full px-4 py-3 bg-black/5 dark:bg-white/[0.04] border border-black/10 dark:border-white/10 focus:border-indigo-500/50 rounded-2xl text-xs outline-none transition text-center font-bold tracking-widest">
                 </div>
-                <div class="flex gap-2">
-                    <button type="button" id="closeLoginModal" class="flex-1 py-3 bg-black/10 dark:bg-white/10 hover:bg-black/20 dark:hover:bg-white/20 rounded-2xl font-semibold text-xs transition">Cancelar</button>
-                    <button type="submit" class="flex-1 py-3 bg-indigo-600 hover:bg-indigo-500 text-white rounded-2xl font-bold text-xs shadow-lg transition">Desbloquear</button>
+                <div class="flex gap-2.5">
+                    <button type="button" id="closeLoginModal" class="flex-1 py-3 bg-black/5 dark:bg-white/[0.06] hover:bg-black/10 dark:hover:bg-white/10 border border-black/10 dark:border-white/10 rounded-2xl font-semibold text-xs transition">Cancelar</button>
+                    <button type="submit" class="flex-1 py-3 bg-indigo-600 hover:bg-indigo-500 text-white rounded-2xl font-bold text-xs shadow-lg shadow-indigo-500/25 transition">Desbloquear</button>
                 </div>
             </form>
         </div>
     </div>
 
-    <div id="novaMetaModal" class="fixed inset-0 bg-black/60 backdrop-blur-md z-[100] hidden flex justify-center items-center opacity-0 transition-opacity duration-300 p-4">
-        <div class="glass-panel w-full max-w-md p-5 transform scale-95 transition-transform duration-300">
-            <div class="flex justify-between items-center mb-5">
-                <h3 class="text-lg font-bold">Criar Nova Meta</h3>
-                <button id="closeNewGoalModalBtn" class="opacity-70 hover:opacity-100 transition"><i class="fa-solid fa-xmark text-lg"></i></button>
+    <div id="novaMetaModal" class="fixed inset-0 bg-black/60 backdrop-blur-md z-[100] hidden flex justify-center items-center opacity-0 transition-opacity duration-500 p-4">
+        <div class="glass-panel w-full max-w-md p-5 transform scale-95 transition-transform duration-500">
+            <div class="flex justify-between items-start mb-4 gap-3">
+                <div>
+                    <h3 class="text-lg font-bold flex items-center gap-2"><i class="fa-solid fa-bullseye text-indigo-400 text-sm"></i> Criar Nova Meta</h3>
+                    <p class="text-[11px] opacity-60 mt-0.5">Defina valor alvo, prazo e categoria</p>
+                </div>
+                <button type="button" id="closeNewGoalModalBtn" class="w-8 h-8 rounded-xl bg-black/5 dark:bg-white/5 hover:bg-black/10 dark:hover:bg-white/10 opacity-75 hover:opacity-100 transition flex items-center justify-center shrink-0"><i class="fa-solid fa-xmark text-sm"></i></button>
             </div>
             
             <form id="addGoalForm" class="space-y-3.5">
                 <div>
-                    <input type="text" id="goalTitleInput" required placeholder="Título da Meta (Ex: Viagem)" class="w-full px-3.5 py-2.5 bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 rounded-2xl text-xs outline-none focus:border-indigo-500 transition">
+                    <label class="block text-[10px] uppercase tracking-wider opacity-60 font-semibold mb-1">Título da Meta</label>
+                    <input type="text" id="goalTitleInput" required placeholder="Ex: Viagem, Reserva..." class="w-full px-3.5 py-2.5 bg-black/5 dark:bg-white/[0.04] border border-black/10 dark:border-white/10 focus:border-indigo-500/50 rounded-2xl text-xs outline-none transition">
                 </div>
                 
                 <div class="grid grid-cols-2 gap-3">
-                    <div class="relative">
-                        <span class="absolute left-3.5 top-2.5 text-xs opacity-50">R$</span>
-                        <input type="number" id="goalTargetInput" required min="1" step="0.01" placeholder="Valor Alvo" class="w-full pl-9 pr-3.5 py-2.5 bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 rounded-2xl text-xs outline-none focus:border-indigo-500 transition">
+                    <div>
+                        <label class="block text-[10px] uppercase tracking-wider opacity-60 font-semibold mb-1">Valor Alvo</label>
+                        <div class="relative">
+                            <span class="absolute left-3.5 top-2.5 text-xs opacity-50">R$</span>
+                            <input type="number" id="goalTargetInput" required min="1" step="0.01" placeholder="0,00" class="w-full pl-9 pr-3.5 py-2.5 bg-black/5 dark:bg-white/[0.04] border border-black/10 dark:border-white/10 focus:border-indigo-500/50 rounded-2xl text-xs outline-none transition">
+                        </div>
                     </div>
-                    <div class="relative">
-                        <span class="absolute left-3.5 top-2.5 text-xs opacity-50">R$</span>
-                        <input type="number" id="goalCurrentInput" min="0" step="0.01" value="0" placeholder="Já guardado" class="w-full pl-9 pr-3.5 py-2.5 bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 rounded-2xl text-xs outline-none focus:border-indigo-500 transition">
+                    <div>
+                        <label class="block text-[10px] uppercase tracking-wider opacity-60 font-semibold mb-1">Já guardado</label>
+                        <div class="relative">
+                            <span class="absolute left-3.5 top-2.5 text-xs opacity-50">R$</span>
+                            <input type="number" id="goalCurrentInput" min="0" step="0.01" value="0" placeholder="0,00" class="w-full pl-9 pr-3.5 py-2.5 bg-black/5 dark:bg-white/[0.04] border border-black/10 dark:border-white/10 focus:border-indigo-500/50 rounded-2xl text-xs outline-none transition">
+                        </div>
                     </div>
                 </div>
 
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-xs opacity-70 mb-1">Prazo Limite</label>
-                        <input type="date" id="goalDeadlineInput" required class="w-full px-3.5 py-2.5 bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 rounded-2xl text-xs outline-none [color-scheme:dark]">
+                        <label class="block text-[10px] uppercase tracking-wider opacity-60 font-semibold mb-1">Prazo Limite</label>
+                        <input type="date" id="goalDeadlineInput" required class="w-full px-3.5 py-2.5 bg-black/5 dark:bg-white/[0.04] border border-black/10 dark:border-white/10 focus:border-indigo-500/50 rounded-2xl text-xs outline-none [color-scheme:dark] transition">
                     </div>
                     <div>
-                        <label class="block text-xs opacity-70 mb-1">Ícone</label>
-                        <select id="goalIconInput" required class="w-full px-3.5 py-2.5 bg-white dark:bg-[#1e293b] border border-black/10 dark:border-white/10 rounded-2xl text-xs outline-none appearance-none">
+                        <label class="block text-[10px] uppercase tracking-wider opacity-60 font-semibold mb-1">Ícone</label>
+                        <select id="goalIconInput" required class="w-full px-3.5 py-2.5 bg-white dark:bg-[#1e293b] border border-black/10 dark:border-white/10 focus:border-indigo-500/50 rounded-2xl text-xs outline-none appearance-none transition">
                             <option value="✈️">✈️ Viagem</option>
                             <option value="🚗">🚗 Veículo</option>
                             <option value="🏠">🏠 Imóvel</option>
@@ -1881,52 +2057,66 @@
                     </div>
                 </div>
 
-                <button type="submit" class="w-full py-3 mt-1 bg-indigo-600 hover:bg-indigo-500 text-white rounded-2xl font-bold text-xs shadow-lg transition">Salvar Meta</button>
+                <button type="submit" class="w-full py-3 mt-1 bg-indigo-600 hover:bg-indigo-500 text-white rounded-2xl font-bold text-xs shadow-lg shadow-indigo-500/25 transition">Salvar Meta</button>
             </form>
         </div>
     </div>
 
-    <div id="contribuirMetaModal" class="fixed inset-0 bg-black/60 backdrop-blur-md z-[100] hidden flex justify-center items-center opacity-0 transition-opacity duration-300 p-4">
-        <div class="glass-panel w-full max-w-sm p-5 transform scale-95 transition-transform duration-300">
-            <div class="flex justify-between items-center mb-5">
-                <h3 class="text-lg font-bold" id="contribModalTitle">Movimentar Meta</h3>
-                <button id="closeContribModalBtn" class="opacity-70 hover:opacity-100 transition"><i class="fa-solid fa-xmark text-lg"></i></button>
+    <div id="contribuirMetaModal" class="fixed inset-0 bg-black/60 backdrop-blur-md z-[100] hidden flex justify-center items-center opacity-0 transition-opacity duration-500 p-4">
+        <div class="glass-panel w-full max-w-sm p-5 transform scale-95 transition-transform duration-500">
+            <div class="flex justify-between items-start mb-4 gap-3">
+                <div>
+                    <h3 class="text-lg font-bold flex items-center gap-2" id="contribModalTitle"><i class="fa-solid fa-piggy-bank text-indigo-400 text-sm"></i> Movimentar Meta</h3>
+                    <p class="text-[11px] opacity-60 mt-0.5">Registre um depósito ou retirada</p>
+                </div>
+                <button type="button" id="closeContribModalBtn" class="w-8 h-8 rounded-xl bg-black/5 dark:bg-white/5 hover:bg-black/10 dark:hover:bg-white/10 opacity-75 hover:opacity-100 transition flex items-center justify-center shrink-0"><i class="fa-solid fa-xmark text-sm"></i></button>
             </div>
             
             <form id="contribGoalForm" class="space-y-3.5">
                 <input type="hidden" id="contribGoalId">
-                <div class="flex gap-1.5 bg-black/5 dark:bg-white/5 p-1 rounded-xl mb-3 font-medium">
-                    <button type="button" id="contribTypeDeposit" class="flex-1 py-1.5 rounded-lg bg-emerald-500 text-white text-xs transition shadow-sm">Depositar</button>
-                    <button type="button" id="contribTypeWithdraw" class="flex-1 py-1.5 rounded-lg opacity-70 text-xs transition hover:opacity-100">Retirar</button>
+                <div class="flex gap-1.5 bg-black/5 dark:bg-white/[0.04] border border-black/10 dark:border-white/10 p-1 rounded-2xl font-medium">
+                    <button type="button" id="contribTypeDeposit" class="flex-1 py-2 rounded-xl bg-emerald-500 text-white text-xs transition shadow-sm">Depositar</button>
+                    <button type="button" id="contribTypeWithdraw" class="flex-1 py-2 rounded-xl opacity-70 text-xs transition hover:opacity-100">Retirar</button>
                 </div>
-                <div class="relative">
-                    <span class="absolute left-3.5 top-2.5 text-xs opacity-50">R$</span>
-                    <input type="number" id="contribValInput" required min="0.01" step="0.01" placeholder="0.00" class="w-full pl-9 pr-3.5 py-2.5 bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 rounded-2xl text-xs outline-none focus:border-indigo-500 transition">
+                <div>
+                    <label class="block text-[10px] uppercase tracking-wider opacity-60 font-semibold mb-1">Valor</label>
+                    <div class="relative">
+                        <span class="absolute left-3.5 top-2.5 text-xs opacity-50">R$</span>
+                        <input type="number" id="contribValInput" required min="0.01" step="0.01" placeholder="0,00" class="w-full pl-9 pr-3.5 py-2.5 bg-black/5 dark:bg-white/[0.04] border border-black/10 dark:border-white/10 focus:border-indigo-500/50 rounded-2xl text-xs outline-none transition">
+                    </div>
                 </div>
-                <button type="submit" class="w-full py-3 bg-indigo-600 hover:bg-indigo-500 text-white rounded-2xl font-bold text-xs shadow-lg transition">Confirmar Movimentação</button>
+                <button type="submit" class="w-full py-3 bg-indigo-600 hover:bg-indigo-500 text-white rounded-2xl font-bold text-xs shadow-lg shadow-indigo-500/25 transition">Confirmar Movimentação</button>
             </form>
         </div>
     </div>
 
-    <div id="novoCartaoModal" class="fixed inset-0 bg-black/60 backdrop-blur-md z-[100] hidden flex justify-center items-center opacity-0 transition-opacity duration-300 p-4">
-        <div class="glass-panel w-full max-w-md p-5 transform scale-95 transition-transform duration-300">
-            <div class="flex justify-between items-center mb-5">
-                <h3 class="text-lg font-bold">Cadastrar Cartão</h3>
-                <button id="closeNewCardModalBtn" class="opacity-70 hover:opacity-100 transition"><i class="fa-solid fa-xmark text-lg"></i></button>
+    <div id="novoCartaoModal" class="fixed inset-0 bg-black/60 backdrop-blur-md z-[100] hidden flex justify-center items-center opacity-0 transition-opacity duration-500 p-4">
+        <div class="glass-panel w-full max-w-md p-5 transform scale-95 transition-transform duration-500">
+            <div class="flex justify-between items-start mb-4 gap-3">
+                <div>
+                    <h3 class="text-lg font-bold flex items-center gap-2"><i class="fa-solid fa-credit-card text-indigo-400 text-sm"></i> Cadastrar Cartão</h3>
+                    <p class="text-[11px] opacity-60 mt-0.5">Defina limite, bandeira e datas da fatura</p>
+                </div>
+                <button type="button" id="closeNewCardModalBtn" class="w-8 h-8 rounded-xl bg-black/5 dark:bg-white/5 hover:bg-black/10 dark:hover:bg-white/10 opacity-75 hover:opacity-100 transition flex items-center justify-center shrink-0"><i class="fa-solid fa-xmark text-sm"></i></button>
             </div>
             
             <form id="addCardForm" class="space-y-3.5">
                 <div>
-                    <input type="text" id="cardNameInput" required placeholder="Nome do Cartão (Ex: Nubank)" class="w-full px-3.5 py-2.5 bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 rounded-2xl text-xs outline-none focus:border-indigo-500 transition">
+                    <label class="block text-[10px] uppercase tracking-wider opacity-60 font-semibold mb-1">Nome do Cartão</label>
+                    <input type="text" id="cardNameInput" required placeholder="Ex: Nubank, Itaú..." class="w-full px-3.5 py-2.5 bg-black/5 dark:bg-white/[0.04] border border-black/10 dark:border-white/10 focus:border-indigo-500/50 rounded-2xl text-xs outline-none transition">
                 </div>
                 
                 <div class="grid grid-cols-2 gap-3">
-                    <div class="relative">
-                        <span class="absolute left-3.5 top-2.5 text-xs opacity-50">R$</span>
-                        <input type="number" id="cardLimitInput" required min="0" step="0.01" placeholder="Limite Total" class="w-full pl-9 pr-3.5 py-2.5 bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 rounded-2xl text-xs outline-none focus:border-indigo-500 transition">
+                    <div>
+                        <label class="block text-[10px] uppercase tracking-wider opacity-60 font-semibold mb-1">Limite Total</label>
+                        <div class="relative">
+                            <span class="absolute left-3.5 top-2.5 text-xs opacity-50">R$</span>
+                            <input type="number" id="cardLimitInput" required min="0" step="0.01" placeholder="0,00" class="w-full pl-9 pr-3.5 py-2.5 bg-black/5 dark:bg-white/[0.04] border border-black/10 dark:border-white/10 focus:border-indigo-500/50 rounded-2xl text-xs outline-none transition">
+                        </div>
                     </div>
                     <div>
-                        <select id="cardBrandInput" required class="w-full px-3.5 py-2.5 bg-white dark:bg-[#1e293b] border border-black/10 dark:border-white/10 rounded-2xl text-xs outline-none appearance-none">
+                        <label class="block text-[10px] uppercase tracking-wider opacity-60 font-semibold mb-1">Bandeira</label>
+                        <select id="cardBrandInput" required class="w-full px-3.5 py-2.5 bg-white dark:bg-[#1e293b] border border-black/10 dark:border-white/10 focus:border-indigo-500/50 rounded-2xl text-xs outline-none appearance-none transition">
                             <option value="Visa">Visa</option>
                             <option value="Mastercard">Mastercard</option>
                             <option value="Elo">Elo</option>
@@ -1938,65 +2128,83 @@
 
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-xs opacity-70 mb-1">Fechamento</label>
-                        <input type="number" id="cardClosingDay" required min="1" max="31" value="10" class="w-full px-3.5 py-2.5 bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 rounded-2xl text-xs outline-none">
+                        <label class="block text-[10px] uppercase tracking-wider opacity-60 font-semibold mb-1">Dia Fechamento</label>
+                        <input type="number" id="cardClosingDay" required min="1" max="31" value="10" class="w-full px-3.5 py-2.5 bg-black/5 dark:bg-white/[0.04] border border-black/10 dark:border-white/10 focus:border-indigo-500/50 rounded-2xl text-xs outline-none transition">
                     </div>
                     <div>
-                        <label class="block text-xs opacity-70 mb-1">Vencimento</label>
-                        <input type="number" id="cardDueDay" required min="1" max="31" value="17" class="w-full px-3.5 py-2.5 bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 rounded-2xl text-xs outline-none">
+                        <label class="block text-[10px] uppercase tracking-wider opacity-60 font-semibold mb-1">Dia Vencimento</label>
+                        <input type="number" id="cardDueDay" required min="1" max="31" value="17" class="w-full px-3.5 py-2.5 bg-black/5 dark:bg-white/[0.04] border border-black/10 dark:border-white/10 focus:border-indigo-500/50 rounded-2xl text-xs outline-none transition">
                     </div>
                 </div>
 
-                <button type="submit" class="w-full py-3 mt-1 bg-indigo-600 hover:bg-indigo-500 text-white rounded-2xl font-bold text-xs shadow-lg transition">Salvar Cartão</button>
+                <button type="submit" class="w-full py-3 mt-1 bg-indigo-600 hover:bg-indigo-500 text-white rounded-2xl font-bold text-xs shadow-lg shadow-indigo-500/25 transition">Salvar Cartão</button>
             </form>
         </div>
     </div>
 
-    <div id="novaTransacaoModal" class="fixed inset-0 bg-black/60 backdrop-blur-md z-[100] hidden flex justify-center items-center opacity-0 transition-opacity duration-300 p-4">
-        <div class="glass-panel w-full max-w-lg p-5 transform scale-95 transition-transform duration-300">
-            <div class="flex justify-between items-center mb-4">
-                <h3 class="text-lg font-bold">Novo Lançamento</h3>
-                <button id="closeNewTransactionBtn" class="opacity-70 hover:opacity-100 transition"><i class="fa-solid fa-xmark text-lg"></i></button>
+    <div id="novaTransacaoModal" class="fixed inset-0 bg-black/60 backdrop-blur-md z-[100] hidden flex justify-center items-center opacity-0 transition-opacity duration-500 p-4">
+        <div class="glass-panel w-full max-w-lg p-5 transform scale-95 transition-transform duration-500">
+            <div class="flex justify-between items-start mb-4 gap-3">
+                <div>
+                    <h3 class="text-lg font-bold flex items-center gap-2"><i class="fa-solid fa-circle-plus text-indigo-400 text-sm"></i> Novo Lançamento</h3>
+                    <p class="text-[11px] opacity-60 mt-0.5">Registre uma despesa ou ganho</p>
+                </div>
+                <button type="button" id="closeNewTransactionBtn" class="w-8 h-8 rounded-xl bg-black/5 dark:bg-white/5 hover:bg-black/10 dark:hover:bg-white/10 opacity-75 hover:opacity-100 transition flex items-center justify-center shrink-0"><i class="fa-solid fa-xmark text-sm"></i></button>
             </div>
             
-            <div class="flex gap-2 mb-4 bg-black/5 dark:bg-white/5 p-1 rounded-2xl w-fit font-medium">
+            <div class="flex gap-1.5 mb-4 bg-black/5 dark:bg-white/[0.04] border border-black/10 dark:border-white/10 p-1 rounded-2xl w-fit font-medium">
                 <button type="button" id="tabExpense" class="px-5 py-1.5 rounded-xl bg-rose-500 text-white text-xs transition shadow-sm">Despesa</button>
                 <button type="button" id="tabGain" class="px-5 py-1.5 rounded-xl text-xs opacity-70 transition hover:opacity-100">Ganho</button>
             </div>
 
             <form id="addExpenseForm" class="space-y-3.5">
                 <div>
-                    <input type="text" id="descInput" required placeholder="Descrição (Ex: Supermercado)" class="w-full px-3.5 py-2.5 bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 rounded-2xl text-xs outline-none focus:border-indigo-500 transition">
+                    <label class="block text-[10px] uppercase tracking-wider opacity-60 font-semibold mb-1">Descrição</label>
+                    <input type="text" id="descInput" required placeholder="Ex: Supermercado, Salário..." class="w-full px-3.5 py-2.5 bg-black/5 dark:bg-white/[0.04] border border-black/10 dark:border-white/10 focus:border-indigo-500/50 rounded-2xl text-xs outline-none transition">
                 </div>
                 
                 <div class="grid grid-cols-2 gap-3">
-                    <div class="relative">
-                        <span class="absolute left-3.5 top-2.5 text-xs opacity-50">R$</span>
-                        <input type="number" id="valInput" required min="0.01" step="0.01" placeholder="0.00" class="w-full pl-9 pr-3.5 py-2.5 bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 rounded-2xl text-xs outline-none focus:border-indigo-500 transition">
+                    <div>
+                        <label class="block text-[10px] uppercase tracking-wider opacity-60 font-semibold mb-1">Valor</label>
+                        <div class="relative">
+                            <span class="absolute left-3.5 top-2.5 text-xs opacity-50">R$</span>
+                            <input type="number" id="valInput" required min="0.01" step="0.01" placeholder="0,00" class="w-full pl-9 pr-3.5 py-2.5 bg-black/5 dark:bg-white/[0.04] border border-black/10 dark:border-white/10 focus:border-indigo-500/50 rounded-2xl text-xs outline-none transition">
+                        </div>
                     </div>
-                    <div class="flex gap-1.5">
-                        <select id="categoryInput" required class="w-full px-3.5 py-2.5 bg-white dark:bg-[#1e293b] border border-black/10 dark:border-white/10 rounded-2xl text-xs outline-none appearance-none">
-                            <option value="" disabled selected>Categoria...</option>
-                        </select>
-                        <button type="button" id="newCategoryBtn" class="px-3 bg-black/10 dark:bg-white/10 hover:bg-black/20 dark:hover:bg-white/20 rounded-2xl transition"><i class="fa-solid fa-plus text-xs"></i></button>
+                    <div>
+                        <label class="block text-[10px] uppercase tracking-wider opacity-60 font-semibold mb-1">Categoria</label>
+                        <div class="flex gap-1.5">
+                            <select id="categoryInput" required class="w-full px-3.5 py-2.5 bg-white dark:bg-[#1e293b] border border-black/10 dark:border-white/10 focus:border-indigo-500/50 rounded-2xl text-xs outline-none appearance-none transition">
+                                <option value="" disabled selected>Categoria...</option>
+                            </select>
+                            <button type="button" id="newCategoryBtn" class="px-3 bg-black/5 dark:bg-white/[0.06] hover:bg-black/10 dark:hover:bg-white/10 border border-black/10 dark:border-white/10 rounded-2xl transition shrink-0"><i class="fa-solid fa-plus text-xs"></i></button>
+                        </div>
                     </div>
                 </div>
 
                 <div class="grid grid-cols-2 gap-3">
-                    <input type="date" id="dateInput" required class="w-full px-3.5 py-2.5 bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 rounded-2xl text-xs outline-none [color-scheme:dark]">
-                    <input type="time" id="timeInput" required class="w-full px-3.5 py-2.5 bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 rounded-2xl text-xs outline-none [color-scheme:dark]">
+                    <div>
+                        <label class="block text-[10px] uppercase tracking-wider opacity-60 font-semibold mb-1">Data</label>
+                        <input type="date" id="dateInput" required class="w-full px-3.5 py-2.5 bg-black/5 dark:bg-white/[0.04] border border-black/10 dark:border-white/10 focus:border-indigo-500/50 rounded-2xl text-xs outline-none [color-scheme:dark] transition">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] uppercase tracking-wider opacity-60 font-semibold mb-1">Hora</label>
+                        <input type="time" id="timeInput" required class="w-full px-3.5 py-2.5 bg-black/5 dark:bg-white/[0.04] border border-black/10 dark:border-white/10 focus:border-indigo-500/50 rounded-2xl text-xs outline-none [color-scheme:dark] transition">
+                    </div>
                 </div>
 
                 <div class="grid grid-cols-2 gap-3">
                     <div id="paymentMethodWrapper">
-                        <select id="paymentMethodInput" class="w-full px-3.5 py-2.5 bg-white dark:bg-[#1e293b] border border-black/10 dark:border-white/10 rounded-2xl text-xs outline-none appearance-none">
+                        <label class="block text-[10px] uppercase tracking-wider opacity-60 font-semibold mb-1">Pagamento</label>
+                        <select id="paymentMethodInput" class="w-full px-3.5 py-2.5 bg-white dark:bg-[#1e293b] border border-black/10 dark:border-white/10 focus:border-indigo-500/50 rounded-2xl text-xs outline-none appearance-none transition">
                             <option value="Pix">💠 Pix</option>
                             <option value="Débito">💳 Débito</option>
                             <option value="Dinheiro">💵 Dinheiro</option>
                         </select>
                     </div>
                     <div id="installmentWrapper" class="flex flex-col gap-1.5">
-                        <select id="installmentInput" class="w-full px-3.5 py-2.5 bg-white dark:bg-[#1e293b] border border-black/10 dark:border-white/10 rounded-2xl text-xs outline-none appearance-none">
+                        <label class="block text-[10px] uppercase tracking-wider opacity-60 font-semibold">Parcelamento</label>
+                        <select id="installmentInput" class="w-full px-3.5 py-2.5 bg-white dark:bg-[#1e293b] border border-black/10 dark:border-white/10 focus:border-indigo-500/50 rounded-2xl text-xs outline-none appearance-none transition">
                             <option value="1">À vista (1x)</option>
                             <option value="2">2x parcelas</option>
                             <option value="3">3x parcelas</option>
@@ -2013,101 +2221,165 @@
                     </div>
                 </div>
 
-                <div class="flex items-center gap-2.5 pt-1" id="recurrentWrapper">
+                <div class="flex items-center gap-2.5 px-3 py-2 rounded-2xl bg-black/5 dark:bg-white/[0.03] border border-black/10 dark:border-white/10" id="recurrentWrapper">
                     <input type="checkbox" id="recurrentCheck" class="w-4 h-4 rounded border-black/10 dark:border-white/10 bg-black/5 dark:bg-white/5 accent-indigo-500 cursor-pointer">
                     <label for="recurrentCheck" class="text-xs opacity-80 cursor-pointer">Despesa Fixa (repetir mensalmente)</label>
                 </div>
 
-
-                <button type="submit" class="w-full py-3 mt-1 bg-indigo-600 hover:bg-indigo-500 text-white rounded-2xl font-bold text-xs shadow-lg transition">Confirmar Lançamento</button>
+                <button type="submit" class="w-full py-3 mt-1 bg-indigo-600 hover:bg-indigo-500 text-white rounded-2xl font-bold text-xs shadow-lg shadow-indigo-500/25 transition">Confirmar Lançamento</button>
             </form>
         </div>
     </div>
 
-    <div id="historyModal" class="fixed inset-0 bg-black/60 backdrop-blur-md z-[100] hidden flex justify-center items-center opacity-0 transition-opacity duration-300 p-4">
-        <div class="glass-panel w-full max-w-2xl p-5 transform scale-95 transition-transform duration-300">
-            <div class="flex justify-between items-center mb-4"><h3 class="text-lg font-bold">Histórico</h3><button id="closeHistoryModalBtn" class="opacity-70 hover:opacity-100"><i class="fa-solid fa-xmark text-lg"></i></button></div>
-            <div class="overflow-y-auto max-h-72"><table class="w-full text-left text-xs"><thead class="border-b border-black/10 dark:border-white/10 opacity-70"><tr><th class="py-2">Mês</th><th class="py-2">Renda</th><th class="py-2">Gastos</th><th class="py-2">Sobra</th><th class="py-2">Conta</th></tr></thead><tbody id="historyTableBody"></tbody></table></div>
+    <div id="historyModal" class="fixed inset-0 bg-black/60 backdrop-blur-md z-[100] hidden flex justify-center items-center opacity-0 transition-opacity duration-500 p-4">
+        <div class="glass-panel w-full max-w-lg p-5 transform scale-95 transition-transform duration-500">
+            <div class="flex justify-between items-start mb-4 gap-3">
+                <div>
+                    <h3 class="text-lg font-bold flex items-center gap-2"><i class="fa-solid fa-chart-column text-indigo-400 text-sm"></i> Histórico</h3>
+                    <p class="text-[11px] opacity-60 mt-0.5">Toque em um mês para abrir os detalhes</p>
+                </div>
+                <button type="button" id="closeHistoryModalBtn" class="w-8 h-8 rounded-xl bg-black/5 dark:bg-white/5 hover:bg-black/10 dark:hover:bg-white/10 opacity-75 hover:opacity-100 transition flex items-center justify-center shrink-0"><i class="fa-solid fa-xmark text-sm"></i></button>
+            </div>
+            <div id="historyTableBody" class="overflow-y-auto max-h-[65vh] pr-1 space-y-3"></div>
         </div>
     </div>
 
-    <div id="cardStatementModal" class="fixed inset-0 bg-black/60 backdrop-blur-md z-[100] hidden flex justify-center items-center opacity-0 transition-opacity duration-300 p-4">
-        <div class="glass-panel w-full max-w-lg p-5">
+    <div id="cardStatementModal" class="fixed inset-0 bg-black/60 backdrop-blur-md z-[100] hidden flex justify-center items-center opacity-0 transition-opacity duration-500 p-4">
+        <div class="glass-panel w-full max-w-lg p-5 transform scale-95 transition-transform duration-500">
             <div class="flex justify-between items-start mb-3 gap-3">
                 <div class="min-w-0">
-                    <span id="cardStatementBrand" class="text-[10px] uppercase tracking-wider text-indigo-500 font-semibold"></span>
-                    <h3 id="cardStatementTitle" class="text-lg font-bold truncate">Extrato do cartão</h3>
+                    <span id="cardStatementBrand" class="inline-block text-[9px] uppercase tracking-wider text-indigo-400 font-bold px-2 py-0.5 rounded-full bg-indigo-500/15 border border-indigo-500/25 mb-1"></span>
+                    <h3 id="cardStatementTitle" class="text-lg font-bold truncate flex items-center gap-2">Extrato do cartão</h3>
                 </div>
-                <button type="button" id="closeCardStatementBtn" class="opacity-70 hover:opacity-100"><i class="fa-solid fa-xmark text-lg"></i></button>
+                <button type="button" id="closeCardStatementBtn" class="w-8 h-8 rounded-xl bg-black/5 dark:bg-white/5 hover:bg-black/10 dark:hover:bg-white/10 opacity-75 hover:opacity-100 transition flex items-center justify-center shrink-0"><i class="fa-solid fa-xmark text-sm"></i></button>
             </div>
-            <p id="cardStatementSummary" class="text-xs opacity-70 mb-3"></p>
-            <div id="cardStatementList" class="overflow-y-auto pr-1 space-y-4" style="max-height: 60vh;"></div>
+            <p id="cardStatementSummary" class="text-[11px] opacity-80 mb-3 px-3 py-2 rounded-2xl bg-black/5 dark:bg-white/[0.04] border border-black/10 dark:border-white/10"></p>
+            <div id="cardStatementList" class="overflow-y-auto pr-1 space-y-2.5" style="max-height: 60vh;"></div>
         </div>
     </div>
 
-    <div id="editSubscriptionModal" class="fixed inset-0 bg-black/60 backdrop-blur-md z-[100] hidden flex justify-center items-center opacity-0 transition-opacity duration-300 p-4">
-        <div class="glass-panel w-full max-w-md p-5">
-            <div class="flex justify-between items-center mb-4">
-                <h3 class="text-lg font-bold">Editar Assinatura / Fixa</h3>
-                <button type="button" id="closeEditSubscriptionBtn" class="opacity-70 hover:opacity-100 transition"><i class="fa-solid fa-xmark text-lg"></i></button>
+    <div id="editSubscriptionModal" class="fixed inset-0 bg-black/60 backdrop-blur-md z-[100] hidden flex justify-center items-center opacity-0 transition-opacity duration-500 p-4">
+        <div class="glass-panel w-full max-w-md p-5 transform scale-95 transition-transform duration-500">
+            <div class="flex justify-between items-start mb-4 gap-3">
+                <div>
+                    <h3 class="text-lg font-bold flex items-center gap-2"><i class="fa-solid fa-repeat text-indigo-400 text-sm"></i> Editar Assinatura</h3>
+                    <p class="text-[11px] opacity-60 mt-0.5">Ajuste valor, categoria ou dia de cobrança</p>
+                </div>
+                <button type="button" id="closeEditSubscriptionBtn" class="w-8 h-8 rounded-xl bg-black/5 dark:bg-white/5 hover:bg-black/10 dark:hover:bg-white/10 opacity-75 hover:opacity-100 transition flex items-center justify-center shrink-0"><i class="fa-solid fa-xmark text-sm"></i></button>
             </div>
             <form id="editSubscriptionForm" class="space-y-3.5">
                 <input type="hidden" id="esIdInput">
-                <input type="text" id="esNameInput" required placeholder="Nome" class="w-full px-3.5 py-2.5 bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 rounded-2xl text-xs outline-none">
-                <div class="grid grid-cols-2 gap-3">
-                    <div class="relative">
-                        <span class="absolute left-3.5 top-2.5 text-xs opacity-50">R$</span>
-                        <input type="number" id="esValInput" required min="0.01" step="0.01" placeholder="Valor mensal" class="w-full pl-9 pr-3.5 py-2.5 bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 rounded-2xl text-xs outline-none">
-                    </div>
-                    <select id="esCategoryInput" required class="w-full px-3.5 py-2.5 bg-white dark:bg-[#1e293b] border border-black/10 dark:border-white/10 rounded-2xl text-xs outline-none appearance-none"></select>
-                </div>
                 <div>
-                    <label class="block text-[11px] opacity-70 mb-1">Forma de pagamento</label>
-                    <select id="esPaymentInput" class="w-full px-3.5 py-2.5 bg-white dark:bg-[#1e293b] border border-black/10 dark:border-white/10 rounded-2xl text-xs outline-none appearance-none"></select>
+                    <label class="block text-[10px] uppercase tracking-wider opacity-60 font-semibold mb-1">Nome da assinatura</label>
+                    <input type="text" id="esNameInput" required placeholder="Nome" class="w-full px-3.5 py-2.5 bg-black/5 dark:bg-white/[0.04] border border-black/10 dark:border-white/10 focus:border-indigo-500/50 rounded-2xl text-xs outline-none transition">
                 </div>
-                <label class="flex items-center gap-2 text-xs"><span class="opacity-70 shrink-0">Dia da cobrança</span>
-                    <input type="number" id="esDayInput" required min="1" max="31" class="w-20 px-3 py-2 bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 rounded-2xl text-xs outline-none"></label>
-                <p class="text-[11px] opacity-60">A alteração vale a partir deste mês e para os meses seguintes. Meses anteriores não mudam.</p>
-                <button type="submit" class="w-full py-3 bg-indigo-600 hover:bg-indigo-500 text-white rounded-2xl font-bold text-xs shadow-lg transition">Salvar alterações</button>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-[10px] uppercase tracking-wider opacity-60 font-semibold mb-1">Valor mensal</label>
+                        <div class="relative">
+                            <span class="absolute left-3.5 top-2.5 text-xs opacity-50">R$</span>
+                            <input type="number" id="esValInput" required min="0.01" step="0.01" placeholder="0,00" class="w-full pl-9 pr-3.5 py-2.5 bg-black/5 dark:bg-white/[0.04] border border-black/10 dark:border-white/10 focus:border-indigo-500/50 rounded-2xl text-xs outline-none transition">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-[10px] uppercase tracking-wider opacity-60 font-semibold mb-1">Categoria</label>
+                        <select id="esCategoryInput" required class="w-full px-3.5 py-2.5 bg-white dark:bg-[#1e293b] border border-black/10 dark:border-white/10 focus:border-indigo-500/50 rounded-2xl text-xs outline-none appearance-none transition"></select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-3 gap-3 items-end">
+                    <div class="col-span-2">
+                        <label class="block text-[10px] uppercase tracking-wider opacity-60 font-semibold mb-1">Forma de pagamento</label>
+                        <select id="esPaymentInput" class="w-full px-3.5 py-2.5 bg-white dark:bg-[#1e293b] border border-black/10 dark:border-white/10 focus:border-indigo-500/50 rounded-2xl text-xs outline-none appearance-none transition"></select>
+                    </div>
+                    <div>
+                        <label class="block text-[10px] uppercase tracking-wider opacity-60 font-semibold mb-1">Dia</label>
+                        <input type="number" id="esDayInput" required min="1" max="31" class="w-full px-3 py-2.5 bg-black/5 dark:bg-white/[0.04] border border-black/10 dark:border-white/10 focus:border-indigo-500/50 rounded-2xl text-xs outline-none text-center transition">
+                    </div>
+                </div>
+                <p class="text-[11px] opacity-65 px-3 py-2 rounded-xl bg-indigo-500/10 border border-indigo-500/20">A alteração vale a partir deste mês e para os meses seguintes. Meses anteriores não mudam.</p>
+                <button type="submit" class="w-full py-3 bg-indigo-600 hover:bg-indigo-500 text-white rounded-2xl font-bold text-xs shadow-lg shadow-indigo-500/25 transition">Salvar alterações</button>
             </form>
         </div>
     </div>
 
-    <div id="editModal" class="fixed inset-0 bg-black/60 backdrop-blur-md z-[100] hidden flex justify-center items-center opacity-0 transition-opacity duration-300 p-4">
-        <div class="glass-panel w-full max-w-md p-5 transform scale-95 transition-transform duration-300">
-            <div class="flex justify-between items-center mb-4"><h3 class="text-lg font-bold">Editar</h3><button id="closeEditModalBtn" class="opacity-70 hover:opacity-100"><i class="fa-solid fa-xmark text-lg"></i></button></div>
+    <div id="editModal" class="fixed inset-0 bg-black/60 backdrop-blur-md z-[100] hidden flex justify-center items-center opacity-0 transition-opacity duration-500 p-4">
+        <div class="glass-panel w-full max-w-md p-5 transform scale-95 transition-transform duration-500">
+            <div class="flex justify-between items-start mb-4 gap-3">
+                <div>
+                    <h3 class="text-lg font-bold flex items-center gap-2"><i class="fa-solid fa-pen-to-square text-indigo-400 text-sm"></i> Editar Lançamento</h3>
+                    <p class="text-[11px] opacity-60 mt-0.5">Atualize os detalhes deste registro</p>
+                </div>
+                <button type="button" id="closeEditModalBtn" class="w-8 h-8 rounded-xl bg-black/5 dark:bg-white/5 hover:bg-black/10 dark:hover:bg-white/10 opacity-75 hover:opacity-100 transition flex items-center justify-center shrink-0"><i class="fa-solid fa-xmark text-sm"></i></button>
+            </div>
             <form id="editExpenseForm" class="space-y-3.5">
                 <input type="hidden" id="editIdInput"><input type="hidden" id="editTypeInput">
-                <input type="text" id="editDescInput" required class="w-full px-3.5 py-2.5 bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 rounded-2xl text-xs">
-                <select id="editCategoryInput" required class="w-full px-3.5 py-2.5 bg-white dark:bg-[#1e293b] border border-black/10 dark:border-white/10 rounded-2xl text-xs appearance-none"></select>
-                <div id="editPaymentWrapper"><select id="editPaymentMethodInput" class="w-full px-3.5 py-2.5 bg-white dark:bg-[#1e293b] border border-black/10 dark:border-white/10 rounded-2xl text-xs appearance-none"><option value="Pix">💠 Pix</option><option value="Débito">💳 Débito</option><option value="Dinheiro">💵 Dinheiro</option></select></div>
-                <div class="grid grid-cols-2 gap-3"><input type="date" id="editDateInput" required class="w-full px-3.5 py-2.5 bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 rounded-2xl text-xs [color-scheme:dark]"><input type="time" id="editTimeInput" required class="w-full px-3.5 py-2.5 bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 rounded-2xl text-xs [color-scheme:dark]"></div>
-                <input type="number" id="editValInput" required min="0.01" step="0.01" class="w-full px-3.5 py-2.5 bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 rounded-2xl text-xs">
-                <div class="flex items-center gap-2.5" id="editRecurrentWrapper"><input type="checkbox" id="editRecurrentCheck" class="w-4 h-4 rounded border-black/10 dark:border-white/10 bg-black/5 dark:bg-white/5 accent-indigo-500"><label for="editRecurrentCheck" class="text-xs opacity-80">Despesa fixa</label></div>
-                <button type="submit" class="w-full py-3 bg-indigo-600 hover:bg-indigo-500 text-white rounded-2xl font-bold text-xs">Salvar</button>
+                <div>
+                    <label class="block text-[10px] uppercase tracking-wider opacity-60 font-semibold mb-1">Descrição</label>
+                    <input type="text" id="editDescInput" required placeholder="Ex: Supermercado, Salário..." class="w-full px-3.5 py-2.5 bg-black/5 dark:bg-white/[0.04] border border-black/10 dark:border-white/10 focus:border-indigo-500/50 rounded-2xl text-xs outline-none transition">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-[10px] uppercase tracking-wider opacity-60 font-semibold mb-1">Valor</label>
+                        <div class="relative">
+                            <span class="absolute left-3.5 top-2.5 text-xs opacity-50">R$</span>
+                            <input type="number" id="editValInput" required min="0.01" step="0.01" placeholder="0,00" class="w-full pl-9 pr-3.5 py-2.5 bg-black/5 dark:bg-white/[0.04] border border-black/10 dark:border-white/10 focus:border-indigo-500/50 rounded-2xl text-xs outline-none transition">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-[10px] uppercase tracking-wider opacity-60 font-semibold mb-1">Categoria</label>
+                        <select id="editCategoryInput" required class="w-full px-3.5 py-2.5 bg-white dark:bg-[#1e293b] border border-black/10 dark:border-white/10 focus:border-indigo-500/50 rounded-2xl text-xs outline-none appearance-none transition"></select>
+                    </div>
+                </div>
+                <div id="editPaymentWrapper">
+                    <label class="block text-[10px] uppercase tracking-wider opacity-60 font-semibold mb-1">Forma de pagamento</label>
+                    <select id="editPaymentMethodInput" class="w-full px-3.5 py-2.5 bg-white dark:bg-[#1e293b] border border-black/10 dark:border-white/10 focus:border-indigo-500/50 rounded-2xl text-xs outline-none appearance-none transition"><option value="Pix">💠 Pix</option><option value="Débito">💳 Débito</option><option value="Dinheiro">💵 Dinheiro</option></select>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-[10px] uppercase tracking-wider opacity-60 font-semibold mb-1">Data</label>
+                        <input type="date" id="editDateInput" required class="w-full px-3.5 py-2.5 bg-black/5 dark:bg-white/[0.04] border border-black/10 dark:border-white/10 focus:border-indigo-500/50 rounded-2xl text-xs outline-none [color-scheme:dark] transition">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] uppercase tracking-wider opacity-60 font-semibold mb-1">Hora</label>
+                        <input type="time" id="editTimeInput" required class="w-full px-3.5 py-2.5 bg-black/5 dark:bg-white/[0.04] border border-black/10 dark:border-white/10 focus:border-indigo-500/50 rounded-2xl text-xs outline-none [color-scheme:dark] transition">
+                    </div>
+                </div>
+                <div class="flex items-center gap-2.5 px-3 py-2 rounded-2xl bg-black/5 dark:bg-white/[0.03] border border-black/10 dark:border-white/10" id="editRecurrentWrapper">
+                    <input type="checkbox" id="editRecurrentCheck" class="w-4 h-4 rounded border-black/10 dark:border-white/10 bg-black/5 dark:bg-white/5 accent-indigo-500 cursor-pointer">
+                    <label for="editRecurrentCheck" class="text-xs opacity-80 cursor-pointer">Despesa fixa</label>
+                </div>
+                <button type="submit" class="w-full py-3 mt-1 bg-indigo-600 hover:bg-indigo-500 text-white rounded-2xl font-bold text-xs shadow-lg shadow-indigo-500/25 transition">Salvar alterações</button>
             </form>
         </div>
     </div>
 
-    <div id="novaAssinaturaModal" class="fixed inset-0 bg-black/60 backdrop-blur-md z-[100] hidden flex justify-center items-center opacity-0 transition-opacity duration-300 p-4">
-        <div class="glass-panel w-full max-w-md p-5 transform scale-95 transition-transform duration-300">
-            <div class="flex justify-between items-center mb-5">
-                <h3 class="text-lg font-bold">Nova Despesa Fixa / Assinatura</h3>
-                <button id="closeNewSubscriptionModalBtn" class="opacity-70 hover:opacity-100 transition"><i class="fa-solid fa-xmark text-lg"></i></button>
+    <div id="novaAssinaturaModal" class="fixed inset-0 bg-black/60 backdrop-blur-md z-[100] hidden flex justify-center items-center opacity-0 transition-opacity duration-500 p-4">
+        <div class="glass-panel w-full max-w-md p-5 transform scale-95 transition-transform duration-500">
+            <div class="flex justify-between items-start mb-4 gap-3">
+                <div>
+                    <h3 class="text-lg font-bold flex items-center gap-2"><i class="fa-solid fa-repeat text-indigo-400 text-sm"></i> Nova Assinatura</h3>
+                    <p class="text-[11px] opacity-60 mt-0.5">Cadastre uma despesa fixa mensal</p>
+                </div>
+                <button type="button" id="closeNewSubscriptionModalBtn" class="w-8 h-8 rounded-xl bg-black/5 dark:bg-white/5 hover:bg-black/10 dark:hover:bg-white/10 opacity-75 hover:opacity-100 transition flex items-center justify-center shrink-0"><i class="fa-solid fa-xmark text-sm"></i></button>
             </div>
             
             <form id="addSubscriptionForm" class="space-y-3.5">
                 <div>
-                    <input type="text" id="subNameInput" required placeholder="Nome (Ex: Netflix, Academia)" class="w-full px-3.5 py-2.5 bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 rounded-2xl text-xs outline-none focus:border-indigo-500 transition">
+                    <label class="block text-[10px] uppercase tracking-wider opacity-60 font-semibold mb-1">Nome da assinatura</label>
+                    <input type="text" id="subNameInput" required placeholder="Ex: Netflix, Academia..." class="w-full px-3.5 py-2.5 bg-black/5 dark:bg-white/[0.04] border border-black/10 dark:border-white/10 focus:border-indigo-500/50 rounded-2xl text-xs outline-none transition">
                 </div>
                 
                 <div class="grid grid-cols-2 gap-3">
-                    <div class="relative">
-                        <span class="absolute left-3.5 top-2.5 text-xs opacity-50">R$</span>
-                        <input type="number" id="subValInput" required min="0.01" step="0.01" placeholder="Valor Mensal" class="w-full pl-9 pr-3.5 py-2.5 bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 rounded-2xl text-xs outline-none focus:border-indigo-500 transition">
+                    <div>
+                        <label class="block text-[10px] uppercase tracking-wider opacity-60 font-semibold mb-1">Valor Mensal</label>
+                        <div class="relative">
+                            <span class="absolute left-3.5 top-2.5 text-xs opacity-50">R$</span>
+                            <input type="number" id="subValInput" required min="0.01" step="0.01" placeholder="0,00" class="w-full pl-9 pr-3.5 py-2.5 bg-black/5 dark:bg-white/[0.04] border border-black/10 dark:border-white/10 focus:border-indigo-500/50 rounded-2xl text-xs outline-none transition">
+                        </div>
                     </div>
                     <div>
-                        <select id="subCategoryInput" required class="w-full px-3.5 py-2.5 bg-white dark:bg-[#1e293b] border border-black/10 dark:border-white/10 rounded-2xl text-xs outline-none appearance-none">
+                        <label class="block text-[10px] uppercase tracking-wider opacity-60 font-semibold mb-1">Categoria</label>
+                        <select id="subCategoryInput" required class="w-full px-3.5 py-2.5 bg-white dark:bg-[#1e293b] border border-black/10 dark:border-white/10 focus:border-indigo-500/50 rounded-2xl text-xs outline-none appearance-none transition">
                             <option value="Lazer">🎮 Lazer</option>
                             <option value="Moradia">🏡 Moradia</option>
                             <option value="Saúde">🩺 Saúde</option>
@@ -2116,43 +2388,81 @@
                     </div>
                 </div>
                 <div>
-                    <select id="subPaymentInput" class="w-full px-3.5 py-2.5 bg-white dark:bg-[#1e293b] border border-black/10 dark:border-white/10 rounded-2xl text-xs outline-none appearance-none"></select>
+                    <label class="block text-[10px] uppercase tracking-wider opacity-60 font-semibold mb-1">Forma de pagamento</label>
+                    <select id="subPaymentInput" class="w-full px-3.5 py-2.5 bg-white dark:bg-[#1e293b] border border-black/10 dark:border-white/10 focus:border-indigo-500/50 rounded-2xl text-xs outline-none appearance-none transition"></select>
                 </div>
 
-                <button type="submit" class="w-full py-3 mt-1 bg-indigo-600 hover:bg-indigo-500 text-white rounded-2xl font-bold text-xs shadow-lg transition">Salvar Assinatura</button>
+                <button type="submit" class="w-full py-3 mt-1 bg-indigo-600 hover:bg-indigo-500 text-white rounded-2xl font-bold text-xs shadow-lg shadow-indigo-500/25 transition">Salvar Assinatura</button>
             </form>
         </div>
     </div>
 
-    <div id="categoryModal" class="fixed inset-0 bg-black/60 backdrop-blur-md z-[100] hidden flex justify-center items-center opacity-0 transition-opacity duration-300 p-4">
-        <div class="glass-panel w-full max-w-sm p-5 transform scale-95 transition-transform duration-300">
-            <div class="flex justify-between items-center mb-4"><h3 id="categoryModalTitle" class="text-lg font-bold">Nova Categoria</h3><button id="closeModalBtn" class="opacity-70 hover:opacity-100"><i class="fa-solid fa-xmark text-lg"></i></button></div>
+    <div id="categoryModal" class="fixed inset-0 bg-black/60 backdrop-blur-md z-[100] hidden flex justify-center items-center opacity-0 transition-opacity duration-500 p-4">
+        <div class="glass-panel w-full max-w-sm p-5 transform scale-95 transition-transform duration-500">
+            <div class="flex justify-between items-start mb-4 gap-3">
+                <div>
+                    <h3 id="categoryModalTitle" class="text-lg font-bold flex items-center gap-2"><i class="fa-solid fa-tag text-indigo-400 text-sm"></i> Nova Categoria</h3>
+                    <p class="text-[11px] opacity-60 mt-0.5">Organize seus lançamentos por grupo</p>
+                </div>
+                <button type="button" id="closeModalBtn" class="w-8 h-8 rounded-xl bg-black/5 dark:bg-white/5 hover:bg-black/10 dark:hover:bg-white/10 opacity-75 hover:opacity-100 transition flex items-center justify-center shrink-0"><i class="fa-solid fa-xmark text-sm"></i></button>
+            </div>
             <div class="space-y-3.5">
-                <input type="text" id="newCatName" placeholder="Nome" class="w-full px-3.5 py-2.5 bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 rounded-2xl text-xs">
-                <select id="newCatType" class="w-full px-3.5 py-2.5 bg-white dark:bg-[#1e293b] border border-black/10 dark:border-white/10 rounded-2xl text-xs appearance-none"><option value="needs">Necessidade (50%)</option><option value="wants">Desejo/Lazer (30%)</option><option value="savings">Poupança/Dívida (20%)</option></select>
-                <button id="saveCategoryBtn" class="w-full py-3 bg-indigo-600 hover:bg-indigo-500 text-white rounded-2xl font-bold text-xs">Salvar</button>
+                <div>
+                    <label class="block text-[10px] uppercase tracking-wider opacity-60 font-semibold mb-1">Nome da categoria</label>
+                    <input type="text" id="newCatName" placeholder="Ex: Mercado, Assinaturas..." class="w-full px-3.5 py-2.5 bg-black/5 dark:bg-white/[0.04] border border-black/10 dark:border-white/10 focus:border-indigo-500/50 rounded-2xl text-xs outline-none transition">
+                </div>
+                <div>
+                    <label class="block text-[10px] uppercase tracking-wider opacity-60 font-semibold mb-1">Classificação (50/30/20)</label>
+                    <select id="newCatType" class="w-full px-3.5 py-2.5 bg-white dark:bg-[#1e293b] border border-black/10 dark:border-white/10 focus:border-indigo-500/50 rounded-2xl text-xs outline-none appearance-none transition">
+                        <option value="needs">Necessidade (50%)</option>
+                        <option value="wants">Desejo/Lazer (30%)</option>
+                        <option value="savings">Poupança/Dívida (20%)</option>
+                    </select>
+                </div>
+                <button type="button" id="saveCategoryBtn" class="w-full py-3 mt-1 bg-indigo-600 hover:bg-indigo-500 text-white rounded-2xl font-bold text-xs shadow-lg shadow-indigo-500/25 transition">Salvar categoria</button>
             </div>
         </div>
     </div>
     
-    <div id="infoModal" class="fixed inset-0 bg-black/60 backdrop-blur-md z-[100] hidden flex justify-center items-center opacity-0 transition-opacity duration-300 p-4">
-        <div class="glass-panel w-full max-w-sm p-5 relative">
-            <button id="closeInfoBtn" class="absolute top-5 right-5 opacity-70 hover:opacity-100"><i class="fa-solid fa-xmark text-lg"></i></button>
-            <h3 class="text-lg font-bold mb-3">O Método 50/30/20</h3>
-            <ul class="space-y-2 text-xs opacity-80"><li><strong class="text-blue-400">50% Necessidades:</strong> Moradia, alimentação.</li><li><strong class="text-amber-400">30% Desejos:</strong> Lazer, streaming.</li><li><strong class="text-emerald-400">20% Metas:</strong> Investimentos e reserva.</li></ul>
+    <div id="infoModal" class="fixed inset-0 bg-black/60 backdrop-blur-md z-[100] hidden flex justify-center items-center opacity-0 transition-opacity duration-500 p-4">
+        <div class="glass-panel w-full max-w-sm p-5 transform scale-95 transition-transform duration-500">
+            <div class="flex justify-between items-start mb-4 gap-3">
+                <div>
+                    <h3 class="text-lg font-bold flex items-center gap-2"><i class="fa-solid fa-circle-info text-indigo-400 text-sm"></i> O Método 50/30/20</h3>
+                    <p class="text-[11px] opacity-60 mt-0.5">Regra prática para dividir sua renda</p>
+                </div>
+                <button type="button" id="closeInfoBtn" class="w-8 h-8 rounded-xl bg-black/5 dark:bg-white/5 hover:bg-black/10 dark:hover:bg-white/10 opacity-75 hover:opacity-100 transition flex items-center justify-center shrink-0"><i class="fa-solid fa-xmark text-sm"></i></button>
+            </div>
+            <ul class="space-y-2.5 text-xs">
+                <li class="px-3.5 py-2.5 rounded-2xl bg-blue-500/10 border border-blue-500/20 flex items-start gap-2.5">
+                    <span class="font-bold text-blue-400 shrink-0">50%</span>
+                    <span class="opacity-85"><strong class="text-blue-400">Necessidades:</strong> Moradia, alimentação e contas essenciais.</span>
+                </li>
+                <li class="px-3.5 py-2.5 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-start gap-2.5">
+                    <span class="font-bold text-amber-400 shrink-0">30%</span>
+                    <span class="opacity-85"><strong class="text-amber-400">Desejos:</strong> Lazer, streaming e gastos pessoais.</span>
+                </li>
+                <li class="px-3.5 py-2.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-start gap-2.5">
+                    <span class="font-bold text-emerald-400 shrink-0">20%</span>
+                    <span class="opacity-85"><strong class="text-emerald-400">Metas:</strong> Investimentos, reserva e quitação de dívidas.</span>
+                </li>
+            </ul>
         </div>
     </div>
 
 <!-- MODAL DE CONFIRMAÇÃO DE EXCLUSÃO -->
-    <div id="deleteConfirmModal" class="fixed inset-0 bg-black/70 backdrop-blur-md z-[130] hidden flex justify-center items-center opacity-0 transition-opacity duration-300 p-4">
-        <div class="glass-panel w-full max-w-sm p-5 transform scale-95 transition-transform duration-300">
-            <div class="flex justify-between items-center mb-3">
-                <h3 class="text-base font-bold text-rose-500 flex items-center gap-2">
-                    <i class="fa-solid fa-trash-can"></i> Confirmar Exclusão
-                </h3>
-                <button type="button" id="closeDeleteConfirmBtn" class="opacity-70 hover:opacity-100 transition"><i class="fa-solid fa-xmark text-lg"></i></button>
+    <div id="deleteConfirmModal" class="fixed inset-0 bg-black/70 backdrop-blur-md z-[130] hidden flex justify-center items-center opacity-0 transition-opacity duration-500 p-4">
+        <div class="glass-panel w-full max-w-sm p-5 transform scale-95 transition-transform duration-500">
+            <div class="flex justify-between items-start mb-4 gap-3">
+                <div>
+                    <h3 class="text-lg font-bold text-rose-500 flex items-center gap-2">
+                        <i class="fa-solid fa-trash-can text-sm"></i> Confirmar Exclusão
+                    </h3>
+                    <p class="text-[11px] opacity-60 mt-0.5">Esta ação pode ser irreversível</p>
+                </div>
+                <button type="button" id="closeDeleteConfirmBtn" class="w-8 h-8 rounded-xl bg-black/5 dark:bg-white/5 hover:bg-black/10 dark:hover:bg-white/10 opacity-75 hover:opacity-100 transition flex items-center justify-center shrink-0"><i class="fa-solid fa-xmark text-sm"></i></button>
             </div>
-            <div id="deleteConfirmBody" class="space-y-2.5 text-xs mb-4"></div>
+            <div id="deleteConfirmBody" class="space-y-2.5 text-xs leading-relaxed mb-4"></div>
             <div id="deleteConfirmActions" class="flex flex-col gap-2"></div>
         </div>
     </div>
@@ -2644,54 +2954,59 @@
         const generateId = () => Math.random().toString(36).substr(2, 9);
 
         function showNotification(type, title, message) {
+            document.querySelectorAll('.fd-island-toast').forEach(el => el.remove());
+
             setTimeout(() => {
                 const toast = document.createElement('div');
                 const isGain = type === 'gain';
                 const isDark = document.documentElement.classList.contains('dark');
-                
-                let themeClasses = "";
-                let titleClass = "";
-                let msgClass = "";
-                
-                if (isGain) {
-                    if (isDark) {
-                        themeClasses = "bg-emerald-950/95 text-emerald-100 border-2 border-emerald-400 shadow-[0_0_30px_rgba(52,211,153,0.5)]";
-                        titleClass = "text-emerald-300 font-extrabold";
-                        msgClass = "text-emerald-100 font-medium";
-                    } else {
-                        themeClasses = "bg-white text-emerald-950 border-2 border-emerald-600 shadow-[0_18px_40px_rgba(5,150,105,0.28)] ring-2 ring-emerald-500/20";
-                        titleClass = "text-emerald-800 font-extrabold";
-                        msgClass = "text-emerald-900 font-medium";
-                    }
-                } else {
-                    if (isDark) {
-                        themeClasses = "bg-rose-950/95 text-rose-100 border-2 border-rose-400 shadow-[0_0_30px_rgba(251,113,133,0.5)]";
-                        titleClass = "text-rose-300 font-extrabold";
-                        msgClass = "text-rose-100 font-medium";
-                    } else {
-                        themeClasses = "bg-white text-rose-950 border-2 border-rose-600 shadow-[0_18px_40px_rgba(225,29,72,0.28)] ring-2 ring-rose-500/20";
-                        titleClass = "text-rose-800 font-extrabold";
-                        msgClass = "text-rose-900 font-medium";
-                    }
-                }
-                
-                toast.className = `fixed z-[300] flex items-center gap-3.5 p-4 rounded-2xl backdrop-blur-2xl transition-all duration-300 transform -translate-x-1/2 -translate-y-1/2 scale-95 opacity-0 max-w-sm w-[90%] ${themeClasses}`;
-                const iconHtml = isGain ? `<div class="text-2xl animate-bounce">✅</div>` : `<div class="text-2xl animate-pulse">⛔</div>`;
-                    
-                toast.innerHTML = `<div class="shrink-0">${iconHtml}</div><div><h4 class="text-sm uppercase tracking-wide ${titleClass}">${title}</h4><p class="text-xs mt-1 ${msgClass}">${message}</p></div>`;
+
+                const accentBg = isGain ? 'bg-emerald-500/20 text-emerald-400' : 'bg-rose-500/20 text-rose-400';
+                const iconClass = isGain ? 'fa-check' : 'fa-circle-exclamation';
+                const titleColor = isGain
+                    ? (isDark ? 'text-emerald-300' : 'text-emerald-700')
+                    : (isDark ? 'text-rose-300' : 'text-rose-700');
+                const surfaceClass = isDark
+                    ? 'bg-slate-950/88 text-slate-100 border border-white/15'
+                    : 'bg-white/92 text-slate-900 border border-black/10';
+                const glowStyle = isGain
+                    ? '0 10px 32px rgba(16, 185, 129, 0.25), inset 0 1px 0 rgba(255,255,255,0.12)'
+                    : '0 10px 32px rgba(244, 63, 94, 0.25), inset 0 1px 0 rgba(255,255,255,0.12)';
+                const borderNeon = isGain ? 'rgba(52, 211, 153, 0.5)' : 'rgba(251, 113, 133, 0.5)';
+
+                toast.className = `fd-island-toast fixed left-1/2 z-[300] flex items-center gap-3 px-4 py-2.5 rounded-full backdrop-blur-2xl cursor-pointer max-w-[92vw] sm:max-w-md w-max transition-all duration-700 ease-out ${surfaceClass}`;
+                toast.style.top = 'calc(env(safe-area-inset-top, 12px) + 14px)';
+                toast.style.borderColor = borderNeon;
+                toast.style.boxShadow = glowStyle;
+                toast.style.transform = 'translate(-50%, -24px) scale(0.92)';
+                toast.style.opacity = '0';
+
+                toast.innerHTML = `
+                    <div class="w-7 h-7 rounded-full flex items-center justify-center shrink-0 ${accentBg}">
+                        <i class="fa-solid ${iconClass} text-xs"></i>
+                    </div>
+                    <div class="min-w-0 pr-1">
+                        <p class="text-[12px] font-bold leading-tight truncate ${titleColor}">${title}</p>
+                        <p class="text-[11px] opacity-80 leading-tight truncate mt-0.5">${message}</p>
+                    </div>`;
+
                 document.body.appendChild(toast);
-                
-                if (window.visualViewport) {
-                    const vv = window.visualViewport;
-                    toast.style.left = `${vv.offsetLeft + (vv.width / 2)}px`;
-                    toast.style.top = `${vv.offsetTop + (vv.height / 2)}px`;
-                } else {
-                    toast.style.left = '50%'; toast.style.top = '50%';
-                }
-                
-                setTimeout(() => toast.classList.remove('scale-95', 'opacity-0'), 10);
-                setTimeout(() => { toast.classList.add('scale-95', 'opacity-0'); setTimeout(() => toast.remove(), 300); }, 3500);
-            }, 250);
+
+                const dismiss = () => {
+                    toast.style.transform = 'translate(-50%, -20px) scale(0.94)';
+                    toast.style.opacity = '0';
+                    setTimeout(() => toast.remove(), 680);
+                };
+
+                toast.addEventListener('click', dismiss);
+
+                requestAnimationFrame(() => {
+                    toast.style.transform = 'translate(-50%, 0) scale(1)';
+                    toast.style.opacity = '1';
+                });
+
+                setTimeout(dismiss, 3800);
+            }, 220);
         }
 
         // --- SISTEMA DE SEQUÊNCIAS (STREAKS 🔥) E CONQUISTAS / MEDALHAS 🏅 ---
@@ -3744,23 +4059,29 @@
             }
             emptyMsg.style.display = 'none';
 
-            recurrentExpenses.forEach(exp => {
+            recurrentExpenses.forEach((exp, idx) => {
+                const chargeDay = exp.date ? exp.date.split('-')[2] : '--';
+                const payLabel = exp.paymentMethod === 'Débito' || !exp.paymentMethod ? 'Débito automático' : exp.paymentMethod;
                 const li = document.createElement('li');
-                li.className = 'sub-item flex justify-between items-center p-3.5 hover:bg-black/5 dark:hover:bg-white/5 rounded-2xl border border-black/10 dark:border-white/10 transition';
+                li.className = 'sub-item tx-anim-in flex items-stretch gap-3 px-2.5 py-2.5 hover:bg-black/5 dark:hover:bg-white/[0.06] rounded-2xl border border-black/10 dark:border-white/10 bg-black/[0.02] dark:bg-white/[0.02] transition-colors';
+                li.style.animationDelay = `${Math.min(idx * 65, 480)}ms`;
                 li.innerHTML = `
-                    <div class="flex items-center gap-3 overflow-hidden">
-                        <div class="w-9 h-9 rounded-xl bg-indigo-500/10 text-indigo-500 flex items-center justify-center shrink-0">
-                            <i class="fa-solid fa-file-invoice-dollar text-xs"></i>
-                        </div>
-                        <div class="overflow-hidden">
+                    <span class="w-1 rounded-full bg-indigo-500/80 shrink-0"></span>
+                    <div class="flex-1 min-w-0 flex flex-col justify-center gap-1">
+                        <div class="flex items-center justify-between gap-2">
                             <h4 class="font-bold text-xs truncate">${exp.description}</h4>
-                            <p class="text-[11px] opacity-70">${categoryIcons[exp.category] || '📁'} ${exp.category} • ${exp.paymentMethod === 'Débito' || !exp.paymentMethod ? 'Débito automático' : exp.paymentMethod} • Mensal</p>
+                            <span class="font-bold text-rose-500 text-xs shrink-0">${formatCurrency(exp.value)}</span>
                         </div>
-                    </div>
-                    <div class="flex items-center gap-3 shrink-0">
-                        <span class="font-bold text-rose-500 text-xs">${formatCurrency(exp.value)}</span>
-                        <button onclick="openEditSubscription('${exp.id}')" title="Editar" class="w-7 h-7 rounded-xl bg-indigo-500/10 text-indigo-500 hover:bg-indigo-500/20 transition flex items-center justify-center"><i class="fa-solid fa-pen text-[10px]"></i></button>
-                        <button onclick="removeItem('${exp.id}', 'expense')" title="Excluir" class="w-7 h-7 rounded-xl bg-rose-500/10 text-rose-500 hover:bg-rose-500/20 transition flex items-center justify-center"><i class="fa-solid fa-trash text-[10px]"></i></button>
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-1.5 min-w-0 flex-wrap">
+                                <span class="text-[10px] opacity-70 truncate">${categoryIcons[exp.category] || '📁'} ${exp.category} • ${payLabel}</span>
+                                <span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-indigo-500/15 text-indigo-400 border border-indigo-500/25 shrink-0">Dia ${chargeDay}</span>
+                            </div>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <button onclick="openEditSubscription('${exp.id}')" title="Editar" class="w-7 h-7 rounded-xl bg-indigo-500/10 text-indigo-400 hover:bg-indigo-500/20 transition flex items-center justify-center"><i class="fa-solid fa-pen text-[10px]"></i></button>
+                                <button onclick="removeItem('${exp.id}', 'expense')" title="Excluir" class="w-7 h-7 rounded-xl bg-rose-500/10 text-rose-400 hover:bg-rose-500/20 transition flex items-center justify-center"><i class="fa-solid fa-trash text-[10px]"></i></button>
+                            </div>
+                        </div>
                     </div>
                 `;
                 listContainer.appendChild(li);
@@ -3793,8 +4114,10 @@
 
         function closeEditSubscription() {
             const modal = document.getElementById('editSubscriptionModal');
+            const panel = modal.querySelector('.glass-panel');
             modal.classList.add('opacity-0');
-            modal.classList.add('hidden');
+            if (panel) panel.classList.add('scale-95');
+            setTimeout(() => modal.classList.add('hidden'), 500);
         }
 
         function saveEditedSubscription() {
@@ -4819,39 +5142,77 @@
             updateFiltersSummary(filtered, allItems.length);
             
             document.getElementById('totalItemsCount').textContent = `${filtered.length} item${filtered.length !== 1 ? 's' : ''}`;
-            expensesList.querySelectorAll('.expense-item').forEach(el => el.remove());
+            expensesList.querySelectorAll('.expense-item, .tx-date-header').forEach(el => el.remove());
             
             if (filtered.length === 0) { emptyStateMsg.style.display = 'block'; return; }
             emptyStateMsg.style.display = 'none';
 
-            filtered.forEach(item => {
+            // Ordena por data mais recente primeiro (mantendo createdAt como desempate)
+            const groupedItems = [...filtered].sort((a, b) => {
+                const dA = a.date || '';
+                const dB = b.date || '';
+                if (dA !== dB) return dB.localeCompare(dA);
+                return (b.createdAt || 0) - (a.createdAt || 0);
+            });
+
+            const todayStr = getLocalTodayDate();
+            const yesterdayDate = new Date();
+            yesterdayDate.setDate(yesterdayDate.getDate() - 1);
+            const yesterdayStr = `${yesterdayDate.getFullYear()}-${String(yesterdayDate.getMonth() + 1).padStart(2, '0')}-${String(yesterdayDate.getDate()).padStart(2, '0')}`;
+
+            const getDateGroupLabel = (dStr) => {
+                if (!dStr) return 'Sem data';
+                if (dStr === todayStr) return 'Hoje';
+                if (dStr === yesterdayStr) return 'Ontem';
+                return dStr.split('-').reverse().slice(0, 2).join('/');
+            };
+
+            let lastDateGroup = null;
+
+            groupedItems.forEach((item, idx) => {
+                const groupLabel = getDateGroupLabel(item.date);
+                if (groupLabel !== lastDateGroup) {
+                    const hdr = document.createElement('li');
+                    hdr.className = 'tx-date-header tx-anim-in';
+                    hdr.style.animationDelay = `${Math.min(idx * 65, 520)}ms`;
+                    hdr.textContent = groupLabel;
+                    expensesList.appendChild(hdr);
+                    lastDateGroup = groupLabel;
+                }
+
                 const li = document.createElement('li');
-                li.className = 'expense-item flex justify-between items-center p-2.5 hover:bg-black/5 dark:hover:bg-white/5 rounded-xl border border-transparent hover:border-black/10 dark:hover:border-white/10 transition-colors cursor-default';
-                let iconClass = 'fa-arrow-trend-up text-emerald-500', valColor = 'text-emerald-500', sign = '+ ';
-                const dateTimeStr = (item.date ? item.date.split('-').reverse().join('/') : '') + (item.time ? ` • 🕒 ${item.time.slice(0, 5)}` : '');
-                let subtitle = `${categoryIcons[item.category] || '📁'} ${item.category} (Ganho) • ${dateTimeStr}`;
+                li.className = 'expense-item tx-anim-in flex items-stretch gap-3 px-2 py-2.5 hover:bg-black/5 dark:hover:bg-white/5 rounded-xl border border-transparent hover:border-black/10 dark:hover:border-white/10 transition-colors cursor-default';
+                li.style.animationDelay = `${Math.min(idx * 80, 600)}ms`;
+                let accentBar = 'bg-emerald-500', valColor = 'text-emerald-500', sign = '+ ';
+                const dateShort = item.date ? item.date.split('-').reverse().slice(0, 2).join('/') : '';
+                const dateTimeStr = dateShort + (item.time ? ` • ${item.time.slice(0, 5)}` : '');
+                let subtitle = `${categoryIcons[item.category] || '📁'} ${item.category} • Ganho${dateTimeStr ? ` • ${dateTimeStr}` : ''}`;
 
                 if (item.typeItem === 'expense') {
-                    sign = '- '; valColor = 'text-rose-500';
-                    iconClass = item.type === 'wants' ? 'fa-martini-glass-citrus text-amber-500' : (item.type === 'savings' ? 'fa-credit-card text-emerald-500' : 'fa-house text-blue-500');
+                    sign = '- ';
+                    valColor = 'text-rose-500';
+                    accentBar = 'bg-rose-500';
                     const payMethodDisplay = paymentIcons[item.paymentMethod] || `💳 ${item.paymentMethod || 'Pix'}`;
                     const invoiceBadge = (item.paymentMethod && item.paymentMethod.startsWith('Cartão: ') && item.invoiceMonth) ? ` • <span class="text-indigo-400" title="Mês em que a fatura fecha e é descontada da conta">Fatura ${formatInvoiceLabel(item.invoiceMonth)}</span>` : '';
-                    subtitle = `${categoryIcons[item.category] || '📁'} ${item.category} • <span class="opacity-80">${payMethodDisplay}</span>${invoiceBadge} • ${dateTimeStr}`;
+                    subtitle = `${categoryIcons[item.category] || '📁'} ${item.category} • <span class="opacity-90">${payMethodDisplay}</span>${invoiceBadge}${dateTimeStr ? ` • ${dateTimeStr}` : ''}`;
                 }
 
                 li.innerHTML = `
-                    <div class="flex items-center gap-3 overflow-hidden">
-                        <div class="w-9 h-9 rounded-xl bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 flex items-center justify-center shrink-0"><i class="fa-solid ${iconClass} text-xs"></i></div>
-                        <div class="overflow-hidden">
-                            <p class="text-xs font-semibold flex items-center gap-1.5 truncate"><span class="truncate">${item.description}</span>${item.recurrent ? '<span class="text-[9px] bg-indigo-500/20 text-indigo-500 px-1.5 py-0.5 rounded-full">Fixa</span>' : ''}</p>
-                            <p class="text-[11px] opacity-70 truncate mt-0.5">${subtitle}</p>
+                    <div class="w-[3px] rounded-full ${accentBar} shrink-0 my-0.5"></div>
+                    <div class="flex-1 min-w-0 flex flex-col justify-center gap-1">
+                        <div class="flex items-center justify-between gap-2">
+                            <p class="text-[13px] font-semibold flex items-center gap-1.5 min-w-0">
+                                <span class="truncate">${item.description}</span>
+                                ${item.recurrent ? '<span class="text-[9px] bg-indigo-500/20 text-indigo-400 px-1.5 py-0.5 rounded-full shrink-0">Fixa</span>' : ''}
+                            </p>
+                            <span class="text-[13px] font-bold ${valColor} whitespace-nowrap shrink-0">${sign}${formatCurrency(item.value)}</span>
                         </div>
-                    </div>
-                    <div class="flex items-center gap-2.5 shrink-0">
-                        <span class="text-xs font-bold ${valColor}">${sign}${formatCurrency(item.value)}</span>
-                        <div class="flex gap-1">
-                            <button onclick="openEditModal('${item.id}')" class="w-6 h-6 rounded-lg bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-500 transition"><i class="fa-solid fa-pen text-[9px]"></i></button>
-                            <button onclick="removeItem('${item.id}', '${item.typeItem}')" class="w-6 h-6 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-500 transition"><i class="fa-solid fa-trash-can text-[9px]"></i></button>
+                        <div class="flex items-center justify-between gap-2">
+                            <p class="text-[11px] opacity-75 truncate min-w-0">${subtitle}</p>
+                            <div class="flex items-center gap-3 shrink-0">
+                                <button onclick="openEditModal('${item.id}')" class="text-indigo-400 hover:text-indigo-300 transition p-0.5" title="Editar"><i class="fa-solid fa-pen text-[11px]"></i></button>
+                                <button onclick="removeItem('${item.id}', '${item.typeItem}')" class="text-rose-400 hover:text-rose-300 transition p-0.5" title="Excluir"><i class="fa-solid fa-trash-can text-[11px]"></i></button>
+                            </div>
                         </div>
                     </div>`;
                 expensesList.appendChild(li);
@@ -4871,26 +5232,29 @@
                 emptyFullExpensesMsg.style.display = 'none';
                 expenses.forEach(item => {
                     const li = document.createElement('li');
-                    li.className = 'expense-tab-item flex justify-between items-center p-3 hover:bg-black/5 dark:hover:bg-white/5 rounded-xl border border-transparent hover:border-black/10 dark:hover:border-white/10 transition-colors';
-                    const dateTimeStr = (item.date ? item.date.split('-').reverse().join('/') : '') + (item.time ? ` • 🕒 ${item.time.slice(0, 5)}` : '');
-                    const iconClass = item.type === 'wants' ? 'fa-martini-glass-citrus text-amber-500' : (item.type === 'savings' ? 'fa-credit-card text-emerald-500' : 'fa-house text-blue-500');
+                    li.className = 'expense-tab-item flex items-stretch gap-3 px-2 py-2.5 hover:bg-black/5 dark:hover:bg-white/5 rounded-xl border border-transparent hover:border-black/10 dark:hover:border-white/10 transition-colors cursor-default';
+                    const dateShort = item.date ? item.date.split('-').reverse().slice(0, 2).join('/') : '';
+                    const dateTimeStr = dateShort + (item.time ? ` • ${item.time.slice(0, 5)}` : '');
                     const payMethodDisplay = paymentIcons[item.paymentMethod] || `💳 ${item.paymentMethod || 'Pix'}`;
                     const invoiceBadge = (item.paymentMethod && item.paymentMethod.startsWith('Cartão: ') && item.invoiceMonth) ? ` • <span class="text-indigo-400" title="Mês em que a fatura fecha e é descontada da conta">Fatura ${formatInvoiceLabel(item.invoiceMonth)}</span>` : '';
-                    const subtitle = `${categoryIcons[item.category] || '📁'} ${item.category} • <span class="opacity-80">${payMethodDisplay}</span>${invoiceBadge} • ${dateTimeStr}`;
+                    const subtitle = `${categoryIcons[item.category] || '📁'} ${item.category} • <span class="opacity-90">${payMethodDisplay}</span>${invoiceBadge}${dateTimeStr ? ` • ${dateTimeStr}` : ''}`;
 
                     li.innerHTML = `
-                        <div class="flex items-center gap-3 overflow-hidden">
-                            <div class="w-9 h-9 rounded-xl bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 flex items-center justify-center shrink-0"><i class="fa-solid ${iconClass} text-xs"></i></div>
-                            <div class="overflow-hidden">
-                                <p class="text-xs font-semibold flex items-center gap-1.5 truncate"><span class="truncate">${item.description}</span>${item.recurrent ? '<span class="text-[9px] bg-indigo-500/20 text-indigo-500 px-1.5 py-0.5 rounded-full">Fixa</span>' : ''}</p>
-                                <p class="text-[11px] opacity-70 truncate mt-0.5">${subtitle}</p>
+                        <div class="w-[3px] rounded-full bg-rose-500 shrink-0 my-0.5"></div>
+                        <div class="flex-1 min-w-0 flex flex-col justify-center gap-1">
+                            <div class="flex items-center justify-between gap-2">
+                                <p class="text-[13px] font-semibold flex items-center gap-1.5 min-w-0">
+                                    <span class="truncate">${item.description}</span>
+                                    ${item.recurrent ? '<span class="text-[9px] bg-indigo-500/20 text-indigo-400 px-1.5 py-0.5 rounded-full shrink-0">Fixa</span>' : ''}
+                                </p>
+                                <span class="text-[13px] font-bold text-rose-500 whitespace-nowrap shrink-0">- ${formatCurrency(item.value)}</span>
                             </div>
-                        </div>
-                        <div class="flex items-center gap-2.5 shrink-0">
-                            <span class="text-xs font-bold text-rose-500">- ${formatCurrency(item.value)}</span>
-                            <div class="flex gap-1">
-                                <button onclick="openEditModal('${item.id}')" class="w-6 h-6 rounded-lg bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-500 transition"><i class="fa-solid fa-pen text-[9px]"></i></button>
-                                <button onclick="removeItem('${item.id}', 'expense')" class="w-6 h-6 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-500 transition"><i class="fa-solid fa-trash-can text-[9px]"></i></button>
+                            <div class="flex items-center justify-between gap-2">
+                                <p class="text-[11px] opacity-75 truncate min-w-0">${subtitle}</p>
+                                <div class="flex items-center gap-3 shrink-0">
+                                    <button onclick="openEditModal('${item.id}')" class="text-indigo-400 hover:text-indigo-300 transition p-0.5" title="Editar"><i class="fa-solid fa-pen text-[11px]"></i></button>
+                                    <button onclick="removeItem('${item.id}', 'expense')" class="text-rose-400 hover:text-rose-300 transition p-0.5" title="Excluir"><i class="fa-solid fa-trash-can text-[11px]"></i></button>
+                                </div>
                             </div>
                         </div>`;
                     fullExpensesList.appendChild(li);
@@ -4940,23 +5304,24 @@
                 emptyFullGainsMsg.style.display = 'none';
                 gains.forEach(item => {
                     const li = document.createElement('li');
-                    li.className = 'gain-tab-item flex justify-between items-center p-3 hover:bg-black/5 dark:hover:bg-white/5 rounded-xl border border-transparent hover:border-black/10 dark:hover:border-white/10 transition-colors';
-                    const dateTimeStr = (item.date ? item.date.split('-').reverse().join('/') : '') + (item.time ? ` • 🕒 ${item.time.slice(0, 5)}` : '');
-                    const subtitle = `${categoryIcons[item.category] || '📁'} ${item.category} • ${dateTimeStr}`;
+                    li.className = 'gain-tab-item flex items-stretch gap-3 px-2 py-2.5 hover:bg-black/5 dark:hover:bg-white/5 rounded-xl border border-transparent hover:border-black/10 dark:hover:border-white/10 transition-colors cursor-default';
+                    const dateShort = item.date ? item.date.split('-').reverse().slice(0, 2).join('/') : '';
+                    const dateTimeStr = dateShort + (item.time ? ` • ${item.time.slice(0, 5)}` : '');
+                    const subtitle = `${categoryIcons[item.category] || '📁'} ${item.category}${dateTimeStr ? ` • ${dateTimeStr}` : ''}`;
 
                     li.innerHTML = `
-                        <div class="flex items-center gap-3 overflow-hidden">
-                            <div class="w-9 h-9 rounded-xl bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 flex items-center justify-center shrink-0"><i class="fa-solid fa-arrow-trend-up text-emerald-500 text-xs"></i></div>
-                            <div class="overflow-hidden">
-                                <p class="text-xs font-semibold truncate"><span class="truncate">${item.description}</span></p>
-                                <p class="text-[11px] opacity-70 truncate mt-0.5">${subtitle}</p>
+                        <div class="w-[3px] rounded-full bg-emerald-500 shrink-0 my-0.5"></div>
+                        <div class="flex-1 min-w-0 flex flex-col justify-center gap-1">
+                            <div class="flex items-center justify-between gap-2">
+                                <p class="text-[13px] font-semibold min-w-0 truncate">${item.description}</p>
+                                <span class="text-[13px] font-bold text-emerald-500 whitespace-nowrap shrink-0">+ ${formatCurrency(item.value)}</span>
                             </div>
-                        </div>
-                        <div class="flex items-center gap-2.5 shrink-0">
-                            <span class="text-xs font-bold text-emerald-500">+ ${formatCurrency(item.value)}</span>
-                            <div class="flex gap-1">
-                                <button onclick="openEditModal('${item.id}')" class="w-6 h-6 rounded-lg bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-500 transition"><i class="fa-solid fa-pen text-[9px]"></i></button>
-                                <button onclick="removeItem('${item.id}', 'gain')" class="w-6 h-6 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-500 transition"><i class="fa-solid fa-trash-can text-[9px]"></i></button>
+                            <div class="flex items-center justify-between gap-2">
+                                <p class="text-[11px] opacity-75 truncate min-w-0">${subtitle}</p>
+                                <div class="flex items-center gap-3 shrink-0">
+                                    <button onclick="openEditModal('${item.id}')" class="text-indigo-400 hover:text-indigo-300 transition p-0.5" title="Editar"><i class="fa-solid fa-pen text-[11px]"></i></button>
+                                    <button onclick="removeItem('${item.id}', 'gain')" class="text-rose-400 hover:text-rose-300 transition p-0.5" title="Excluir"><i class="fa-solid fa-trash-can text-[11px]"></i></button>
+                                </div>
                             </div>
                         </div>`;
                     fullGainsList.appendChild(li);
@@ -5117,24 +5482,52 @@
                     total += e.value; count++;
                 });
             });
-            document.getElementById('cardStatementBrand').textContent = card.brand || '';
+
+            const brandEl = document.getElementById('cardStatementBrand');
+            brandEl.textContent = card.brand || 'Cartão';
+            brandEl.style.display = card.brand ? 'inline-block' : 'none';
             document.getElementById('cardStatementTitle').textContent = 'Extrato • ' + card.name;
-            document.getElementById('cardStatementSummary').textContent = count === 0 ? 'Nenhum lançamento neste cartão ainda.' : `${count} lançamento${count !== 1 ? 's' : ''} em ${Object.keys(groups).length} fatura${Object.keys(groups).length !== 1 ? 's' : ''} • Total ${formatCurrency(total)}`;
+            document.getElementById('cardStatementSummary').textContent = count === 0
+                ? 'Nenhum lançamento neste cartão ainda.'
+                : `${count} lançamento${count !== 1 ? 's' : ''} em ${Object.keys(groups).length} fatura${Object.keys(groups).length !== 1 ? 's' : ''} • Total ${formatCurrency(total)}`;
+
             const fmtDate = (d) => d ? d.split('-').reverse().join('/') : '';
             const list = document.getElementById('cardStatementList');
-            list.innerHTML = Object.values(groups).sort((a, b) => b.due.localeCompare(a.due)).map(g => {
-                const items = g.items.slice().sort((a, b) => ((b.date || '') + (b.time || '')).localeCompare((a.date || '') + (a.time || '')));
-                return `<div>
-                    <div class="flex justify-between items-center text-[11px] font-bold mb-1.5 pb-1 border-b border-black/10 dark:border-white/10">
-                        <span class="text-indigo-500"><i class="fa-regular fa-calendar mr-1"></i>Fatura com vencimento em ${fmtDate(g.due)}</span>
-                        <span class="text-rose-500">${formatCurrency(g.total)}</span>
-                    </div>
-                    <ul class="space-y-1.5">${items.map(e => `<li class="flex justify-between items-center gap-2 text-xs"><span class="min-w-0"><span class="block truncate font-semibold">${fdEsc(e.description)}</span><span class="block text-[10px] opacity-60 truncate">${categoryIcons[e.category] || '📁'} ${fdEsc(e.category)} • ${fmtDate(e.date)}</span></span><span class="font-bold shrink-0">- ${formatCurrency(e.value)}</span></li>`).join('')}</ul>
-                </div>`;
-            }).join('');
+            const sortedGroups = Object.values(groups).sort((a, b) => b.due.localeCompare(a.due));
+
+            if (sortedGroups.length === 0) {
+                list.innerHTML = `<div class="text-center py-8 opacity-55"><i class="fa-regular fa-credit-card text-2xl mb-2 opacity-40"></i><p class="text-xs">Nenhuma fatura lançada ainda.</p></div>`;
+            } else {
+                list.innerHTML = sortedGroups.map((g, gIdx) => {
+                    const items = g.items.slice().sort((a, b) => ((b.date || '') + (b.time || '')).localeCompare((a.date || '') + (a.time || '')));
+                    return `<div class="tx-anim-in p-3 rounded-2xl bg-black/5 dark:bg-white/[0.04] border border-black/10 dark:border-white/10" style="animation-delay: ${Math.min(gIdx * 70, 420)}ms;">
+                        <div class="flex justify-between items-center gap-2 mb-2.5 pb-2 border-b border-black/10 dark:border-white/10">
+                            <span class="text-[11px] font-bold text-indigo-400 truncate"><i class="fa-regular fa-calendar mr-1.5"></i>Vencimento ${fmtDate(g.due)}</span>
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-400 border border-rose-500/25 shrink-0">${formatCurrency(g.total)}</span>
+                        </div>
+                        <ul class="space-y-2">${items.map((e, iIdx) => `
+                            <li class="tx-anim-in flex items-stretch gap-2.5 px-2 py-1.5 rounded-xl bg-black/[0.03] dark:bg-white/[0.025]" style="animation-delay: ${Math.min((gIdx * 70) + (iIdx * 40), 520)}ms;">
+                                <span class="w-1 rounded-full bg-rose-500/75 shrink-0"></span>
+                                <div class="flex-1 min-w-0 flex items-center justify-between gap-2 text-xs">
+                                    <div class="min-w-0">
+                                        <span class="block truncate font-semibold">${fdEsc(e.description)}</span>
+                                        <span class="block text-[10px] opacity-60 truncate">${categoryIcons[e.category] || '📁'} ${fdEsc(e.category)} • ${fmtDate(e.date)}</span>
+                                    </div>
+                                    <span class="font-bold text-rose-500 shrink-0">- ${formatCurrency(e.value)}</span>
+                                </div>
+                            </li>`).join('')}
+                        </ul>
+                    </div>`;
+                }).join('');
+            }
+
             const modal = document.getElementById('cardStatementModal');
+            const panel = modal.querySelector('.glass-panel');
             modal.classList.remove('hidden');
-            setTimeout(() => modal.classList.remove('opacity-0'), 10);
+            setTimeout(() => {
+                modal.classList.remove('opacity-0');
+                if (panel) panel.classList.remove('scale-95');
+            }, 10);
         };
 
         window.openCardInvoice = function(cardId) {
@@ -5172,8 +5565,10 @@
 
         function closeCardStatement() {
             const modal = document.getElementById('cardStatementModal');
+            const panel = modal.querySelector('.glass-panel');
             modal.classList.add('opacity-0');
-            modal.classList.add('hidden');
+            if (panel) panel.classList.add('scale-95');
+            setTimeout(() => modal.classList.add('hidden'), 500);
         }
 
         function renderRaioXView() {
@@ -5277,19 +5672,90 @@
             }
         }
 
-        function updateKPIs(stats) {
-            totalIncomeDisplay.textContent = formatCurrency(stats.income);
-            totalAccountBalanceDisplay.textContent = formatCurrency(stats.currentAccountBalance);
-            totalExpensesDisplay.textContent = formatCurrency(stats.total);
-            remainingBalanceDisplay.textContent = formatCurrency(stats.remaining);
-            expensePercentDisplay.textContent = `${stats.income > 0 ? ((stats.total / stats.income) * 100).toFixed(1) : 0}%`;
-            
-            const weeklySpent = getWeeklySpent();
-            if (weeklySpentDisplay) {
-                weeklySpentDisplay.textContent = formatCurrency(weeklySpent);
+        const _kpiAnimState = {};
+
+        function animateValue(el, targetVal, formatter, duration = 1100) {
+            if (!el) return;
+            const key = el.id || el.dataset.animKey || 'kpi';
+            if (isPrivacyMode) {
+                if (_kpiAnimState[key]?.rafId) cancelAnimationFrame(_kpiAnimState[key].rafId);
+                el.textContent = formatter(targetVal);
+                return;
             }
-            
-            savingsPercentDisplay.textContent = `${stats.income > 0 ? ((stats.remaining / stats.income) * 100).toFixed(1) : 0}%`;
+
+            const prev = _kpiAnimState[key];
+            const startVal = prev && Number.isFinite(prev.value) ? prev.value : 0;
+            if (prev?.rafId) cancelAnimationFrame(prev.rafId);
+
+            if (Math.abs(targetVal - startVal) < 0.01) {
+                _kpiAnimState[key] = { value: targetVal, rafId: null };
+                el.textContent = formatter(targetVal);
+                return;
+            }
+
+            const startTime = performance.now();
+            const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
+
+            function tick(now) {
+                const progress = Math.min((now - startTime) / duration, 1);
+                const current = startVal + (targetVal - startVal) * easeOutCubic(progress);
+                _kpiAnimState[key] = { value: current, rafId: null };
+                el.textContent = formatter(current);
+
+                if (progress < 1) {
+                    _kpiAnimState[key].rafId = requestAnimationFrame(tick);
+                } else {
+                    _kpiAnimState[key] = { value: targetVal, rafId: null };
+                    el.textContent = formatter(targetVal);
+                }
+            }
+
+            _kpiAnimState[key] = { value: startVal, rafId: requestAnimationFrame(tick) };
+        }
+
+        function updateKPIs(stats) {
+            const fmtPct = (v) => `${v.toFixed(1)}%`;
+            const expPct = stats.income > 0 ? (stats.total / stats.income) * 100 : 0;
+            const savPct = stats.income > 0 ? (stats.remaining / stats.income) * 100 : 0;
+
+            animateValue(totalIncomeDisplay, stats.income, formatCurrency);
+            animateValue(totalAccountBalanceDisplay, stats.currentAccountBalance, formatCurrency);
+            animateValue(totalExpensesDisplay, stats.total, formatCurrency);
+            animateValue(remainingBalanceDisplay, stats.remaining, formatCurrency);
+            animateValue(expensePercentDisplay, expPct, fmtPct, 950);
+            animateValue(savingsPercentDisplay, savPct, fmtPct, 950);
+
+            const expenseBar = document.getElementById('expenseProgressBar');
+            const savingsBar = document.getElementById('savingsProgressBar');
+            if (expenseBar) expenseBar.style.width = `${Math.min(100, Math.max(0, expPct))}%`;
+
+            if (savingsBar) {
+                savingsBar.style.width = `${Math.min(100, Math.max(0, savPct))}%`;
+                savingsBar.classList.remove('kpi-progress-emerald', 'kpi-progress-amber', 'kpi-progress-rose');
+
+                const monthLabelEl = document.getElementById('currentMonthLabel');
+
+                if (savingsPercentDisplay) {
+                    savingsPercentDisplay.classList.remove('text-emerald-500', 'text-amber-500', 'text-rose-500');
+                }
+                if (monthLabelEl) {
+                    monthLabelEl.classList.remove('text-emerald-500', 'text-amber-500', 'text-rose-500');
+                }
+
+                if (savPct <= 0) {
+                    savingsBar.classList.add('kpi-progress-rose');
+                    if (savingsPercentDisplay) savingsPercentDisplay.classList.add('text-rose-500');
+                    if (monthLabelEl) monthLabelEl.classList.add('text-rose-500');
+                } else if (savPct < 20) {
+                    savingsBar.classList.add('kpi-progress-amber');
+                    if (savingsPercentDisplay) savingsPercentDisplay.classList.add('text-amber-500');
+                    if (monthLabelEl) monthLabelEl.classList.add('text-amber-500');
+                } else {
+                    savingsBar.classList.add('kpi-progress-emerald');
+                    if (savingsPercentDisplay) savingsPercentDisplay.classList.add('text-emerald-500');
+                    if (monthLabelEl) monthLabelEl.classList.add('text-emerald-500');
+                }
+            }
         }
 
         function updateDynamicStatus(stats) {
@@ -5385,16 +5851,23 @@
                     `;
 
                     const details = document.createElement('div');
-                    details.className = 'hidden px-2 pb-2 pt-1 space-y-1 bg-black/[0.03] dark:bg-white/[0.03] border-t border-black/5 dark:border-white/5 max-h-40 overflow-y-auto';
+                    details.className = 'cat-details-wrap';
+
+                    const detailsInner = document.createElement('div');
+                    detailsInner.className = 'cat-details-inner';
+
+                    const detailsScroll = document.createElement('div');
+                    detailsScroll.className = 'px-2 pb-2 pt-1 space-y-1 bg-black/[0.03] dark:bg-white/[0.03] border-t border-black/5 dark:border-white/5 max-h-44 overflow-y-auto';
 
                     if (catItems.length === 0) {
-                        details.innerHTML = '<p class="text-[10px] opacity-60 py-1 text-center">Nenhum lançamento.</p>';
+                        detailsScroll.innerHTML = '<p class="cat-item-anim text-[10px] opacity-60 py-1 text-center" style="--cat-delay: 40ms">Nenhum lançamento.</p>';
                     } else {
-                        details.innerHTML = catItems.map(entry => {
+                        detailsScroll.innerHTML = catItems.map((entry, idx) => {
                             const dateBR = entry.date ? entry.date.split('-').reverse().join('/') : '-';
                             const payLabel = !isGainList ? (paymentIcons[entry.paymentMethod] || entry.paymentMethod || 'Pix') : '';
+                            const delayMs = Math.min(idx * 45, 450);
                             return `
-                                <div class="flex items-center justify-between gap-2 text-[11px] py-1 px-1.5 rounded-lg hover:bg-black/5 dark:hover:bg-white/5">
+                                <div class="cat-item-anim flex items-center justify-between gap-2 text-[11px] py-1 px-1.5 rounded-lg hover:bg-black/5 dark:hover:bg-white/5" style="--cat-delay: ${delayMs}ms">
                                     <div class="min-w-0">
                                         <p class="font-medium truncate">${fdEsc(entry.description)}</p>
                                         <p class="text-[9px] opacity-60 truncate">${dateBR}${payLabel ? ` • ${fdEsc(payLabel)}` : ''}</p>
@@ -5409,9 +5882,12 @@
                         }).join('');
                     }
 
+                    detailsInner.appendChild(detailsScroll);
+                    details.appendChild(detailsInner);
+
                     header.addEventListener('click', () => {
-                        const isOpen = !details.classList.contains('hidden');
-                        details.classList.toggle('hidden', isOpen);
+                        const isOpen = details.classList.contains('is-open');
+                        details.classList.toggle('is-open', !isOpen);
                         li.classList.toggle('border-black/10', !isOpen);
                         li.classList.toggle('dark:border-white/10', !isOpen);
                         const chev = header.querySelector('.cat-chevron');
@@ -5521,13 +5997,84 @@
         }
 
         function renderHistoryTable() {
-            const tbody = document.getElementById('historyTableBody'); tbody.innerHTML = '';
-            const sortedMonths = Object.keys(dbData.months).filter(m => m <= new Date().toISOString().slice(0, 7) && ((dbData.months[m].expenses||[]).length>0 || (dbData.months[m].gains||[]).length>0)).sort().reverse();
-            if (sortedMonths.length === 0) return tbody.innerHTML = `<tr><td colspan="5" class="text-center py-4">Nenhum dado histórico.</td></tr>`;
-            sortedMonths.forEach(mStr => {
-                const inc = getMonthTotalIncome(mStr), exp = (dbData.months[mStr].expenses || []).reduce((a, b) => a + b.value, 0), rem = inc - exp, accBal = getMonthFinalAccountBalance(mStr);
-                const monthName = new Date(mStr.split('-')[0], mStr.split('-')[1] - 1).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
-                tbody.innerHTML += `<tr class="border-b border-black/10 dark:border-white/10 hover:bg-black/5 dark:hover:bg-white/5 transition"><td class="py-2.5 px-2 capitalize">${monthName}</td><td class="py-2.5 px-2 text-emerald-500 font-medium">${formatCurrency(inc)}</td><td class="py-2.5 px-2 text-rose-500 font-medium">${formatCurrency(exp)}</td><td class="py-2.5 px-2 font-bold ${rem >= 0 ? 'text-emerald-500' : 'text-rose-500'}">${formatCurrency(rem)}</td><td class="py-2.5 px-2 font-bold text-cyan-500">${formatCurrency(accBal)}</td></tr>`;
+            const container = document.getElementById('historyTableBody');
+            container.innerHTML = '';
+            const sortedMonths = Object.keys(dbData.months)
+                .filter(m => m <= new Date().toISOString().slice(0, 7) && ((dbData.months[m].expenses || []).length > 0 || (dbData.months[m].gains || []).length > 0))
+                .sort()
+                .reverse();
+
+            if (sortedMonths.length === 0) {
+                container.innerHTML = `<div class="text-center py-10 opacity-55"><i class="fa-solid fa-clock-rotate-left text-2xl mb-2 opacity-40"></i><p class="text-xs">Nenhum dado histórico ainda.</p></div>`;
+                return;
+            }
+
+            sortedMonths.forEach((mStr, idx) => {
+                const inc = getMonthTotalIncome(mStr);
+                const exp = (dbData.months[mStr].expenses || []).reduce((a, b) => a + b.value, 0);
+                const rem = inc - exp;
+                const accBal = getMonthFinalAccountBalance(mStr);
+                const savPct = inc > 0 ? (rem / inc) * 100 : 0;
+                const expPct = inc > 0 ? Math.min(100, Math.max(0, (exp / inc) * 100)) : 0;
+                const isCurrent = mStr === currentMonth;
+
+                const statusBadge = savPct <= 0
+                    ? { bg: 'bg-rose-500/15 text-rose-400 border-rose-500/30', text: 'text-rose-500', bar: 'kpi-progress-rose' }
+                    : savPct < 20
+                        ? { bg: 'bg-amber-500/15 text-amber-400 border-amber-500/30', text: 'text-amber-500', bar: 'kpi-progress-amber' }
+                        : { bg: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30', text: 'text-emerald-500', bar: 'kpi-progress-emerald' };
+
+                const monthName = new Date(mStr.split('-')[0], mStr.split('-')[1] - 1)
+                    .toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })
+                    .replace(' de ', ' ');
+
+                const card = document.createElement('button');
+                card.type = 'button';
+                card.className = `tx-anim-in w-full text-left p-3.5 rounded-2xl bg-black/5 dark:bg-white/[0.04] hover:bg-black/10 dark:hover:bg-white/[0.08] border ${isCurrent ? 'border-indigo-500/50' : 'border-black/10 dark:border-white/10'} transition-colors`;
+                card.style.animationDelay = `${Math.min(idx * 55, 380)}ms`;
+
+                card.innerHTML = `
+                    <div class="flex items-center justify-between gap-1.5 mb-2.5">
+                        <div class="flex items-center gap-1.5 min-w-0">
+                            <span class="font-bold text-[12px] sm:text-sm capitalize whitespace-nowrap ${statusBadge.text}">${monthName}</span>
+                            ${isCurrent ? '<span class="text-[8px] sm:text-[9px] uppercase tracking-wider font-bold px-1.5 py-0.5 rounded-md bg-indigo-500/20 text-indigo-400 shrink-0">Atual</span>' : ''}
+                        </div>
+                        <span class="text-[9px] sm:text-[10px] font-bold px-1.5 sm:px-2 py-0.5 rounded-full border shrink-0 whitespace-nowrap ${statusBadge.bg}">${savPct.toFixed(1)}% poupada</span>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px] mb-2.5">
+                        <div class="rounded-xl bg-black/5 dark:bg-white/[0.03] px-2.5 py-1.5">
+                            <span class="block text-[9px] uppercase opacity-55 font-semibold">Renda</span>
+                            <span class="font-bold text-emerald-500">${formatCurrency(inc)}</span>
+                        </div>
+                        <div class="rounded-xl bg-black/5 dark:bg-white/[0.03] px-2.5 py-1.5">
+                            <span class="block text-[9px] uppercase opacity-55 font-semibold">Gastos</span>
+                            <span class="font-bold text-rose-500">${formatCurrency(exp)}</span>
+                        </div>
+                        <div class="rounded-xl bg-black/5 dark:bg-white/[0.03] px-2.5 py-1.5">
+                            <span class="block text-[9px] uppercase opacity-55 font-semibold">Sobra</span>
+                            <span class="font-bold ${statusBadge.text}">${formatCurrency(rem)}</span>
+                        </div>
+                        <div class="rounded-xl bg-black/5 dark:bg-white/[0.03] px-2.5 py-1.5">
+                            <span class="block text-[9px] uppercase opacity-55 font-semibold">Conta</span>
+                            <span class="font-bold text-cyan-500">${formatCurrency(accBal)}</span>
+                        </div>
+                    </div>
+                    <div class="kpi-progress-track">
+                        <div class="kpi-progress-fill ${statusBadge.bar}" style="width: ${expPct}%"></div>
+                    </div>
+                `;
+
+                card.addEventListener('click', () => {
+                    const historyModal = document.getElementById('historyModal');
+                    if (historyModal) historyModal.classList.add('hidden');
+                    if (mStr !== currentMonth) {
+                        currentMonth = mStr;
+                        if (currentMonthInput) currentMonthInput.value = currentMonth;
+                        updateDashboard();
+                    }
+                });
+
+                container.appendChild(card);
             });
         }
 
@@ -5839,9 +6386,27 @@
         }
 
         function setupModals() {
+            const smoothOpen = (modal) => {
+                if (!modal) return;
+                const panel = modal.querySelector('.glass-panel');
+                modal.classList.remove('hidden');
+                setTimeout(() => {
+                    modal.classList.remove('opacity-0');
+                    if (panel) panel.classList.remove('scale-95');
+                }, 10);
+            };
+            const smoothClose = (modal) => {
+                if (!modal) return;
+                const panel = modal.querySelector('.glass-panel');
+                modal.classList.add('opacity-0');
+                if (panel) panel.classList.add('scale-95');
+                setTimeout(() => modal.classList.add('hidden'), 320);
+            };
+
             const historyModal = document.getElementById('historyModal');
-            document.getElementById('historyBtn').addEventListener('click', () => { renderHistoryTable(); historyModal.classList.remove('hidden'); setTimeout(() => historyModal.classList.remove('opacity-0'), 10); });
-            document.getElementById('closeHistoryModalBtn').addEventListener('click', () => historyModal.classList.add('hidden'));
+            document.getElementById('historyBtn').addEventListener('click', () => { renderHistoryTable(); smoothOpen(historyModal); });
+            document.getElementById('closeHistoryModalBtn').addEventListener('click', () => smoothClose(historyModal));
+            historyModal.addEventListener('click', (e) => { if (e.target.id === 'historyModal') smoothClose(historyModal); });
             document.getElementById('closeCardStatementBtn').addEventListener('click', closeCardStatement);
             document.getElementById('closeEditSubscriptionBtn').addEventListener('click', closeEditSubscription);
             document.getElementById('editSubscriptionModal').addEventListener('click', (e) => { if (e.target.id === 'editSubscriptionModal') closeEditSubscription(); });
@@ -5854,8 +6419,8 @@
                 document.getElementById('categoryModalTitle').textContent = isGain ? 'Nova Categoria de Ganho' : 'Nova Categoria';
                 document.getElementById('newCatType').style.display = isGain ? 'none' : '';
             };
-            document.getElementById('newCategoryBtn').addEventListener('click', () => { setCatModalMode(); catModal.classList.remove('hidden'); setTimeout(() => catModal.classList.remove('opacity-0'), 10); });
-            document.getElementById('closeModalBtn').addEventListener('click', () => catModal.classList.add('hidden'));
+            document.getElementById('newCategoryBtn').addEventListener('click', () => { setCatModalMode(); smoothOpen(catModal); });
+            document.getElementById('closeModalBtn').addEventListener('click', () => smoothClose(catModal));
 
             document.getElementById('saveCategoryBtn').addEventListener('click', () => { const name = document.getElementById('newCatName').value.trim(), type = document.getElementById('newCatType').value;
                 if (name && activeTab === 'gain') {
@@ -6166,10 +6731,76 @@
             if (resetBtn) {
                 resetBtn.addEventListener('click', () => {
                     if (confirm('Isso vai restaurar a ordem padrão de todos os blocos do painel. Deseja continuar?')) {
+                        localStorage.removeItem('findash_extrato_height');
+                        const extratoEl = document.getElementById('extratoView');
+                        if (extratoEl) extratoEl.style.maxHeight = '340px';
                         BlockDragDrop.resetAll();
                     }
                 });
             }
+
+            // Redimensionamento manual da lista de Transações Recentes (somente no modo editar)
+            (function setupExtratoResize() {
+                const extratoEl = document.getElementById('extratoView');
+                const handle = document.getElementById('extratoResizeHandle');
+                const label = document.getElementById('extratoResizeLabel');
+                if (!extratoEl || !handle) return;
+
+                const STORAGE_KEY = 'findash_extrato_height';
+                const MIN_H = 180;
+                const MAX_H = 900;
+                const DEFAULT_H = 340;
+
+                const savedH = parseInt(localStorage.getItem(STORAGE_KEY), 10);
+                extratoEl.style.maxHeight = `${Number.isFinite(savedH) ? Math.min(MAX_H, Math.max(MIN_H, savedH)) : DEFAULT_H}px`;
+
+                let startY = 0;
+                let startH = DEFAULT_H;
+                let dragging = false;
+
+                const onPointerMove = (e) => {
+                    if (!dragging) return;
+                    const deltaY = e.clientY - startY;
+                    const newH = Math.round(Math.min(MAX_H, Math.max(MIN_H, startH + deltaY)));
+                    extratoEl.style.maxHeight = `${newH}px`;
+                    if (label) label.textContent = `${newH}px (~${Math.max(1, Math.floor(newH / 62))} itens)`;
+                };
+
+                const onPointerUp = () => {
+                    if (!dragging) return;
+                    dragging = false;
+                    handle.classList.remove('is-resizing');
+                    const finalH = parseInt(extratoEl.style.maxHeight, 10) || DEFAULT_H;
+                    localStorage.setItem(STORAGE_KEY, String(finalH));
+                    if (label) label.textContent = 'Arraste para redimensionar';
+                    window.removeEventListener('pointermove', onPointerMove);
+                    window.removeEventListener('pointerup', onPointerUp);
+                    window.removeEventListener('pointercancel', onPointerUp);
+                };
+
+                handle.addEventListener('pointerdown', (e) => {
+                    if (!document.body.classList.contains('edit-mode')) return;
+                    e.preventDefault();
+                    e.stopPropagation();
+                    dragging = true;
+                    startY = e.clientY;
+                    startH = parseInt(extratoEl.style.maxHeight, 10) || extratoEl.getBoundingClientRect().height || DEFAULT_H;
+                    handle.classList.add('is-resizing');
+                    window.addEventListener('pointermove', onPointerMove);
+                    window.addEventListener('pointerup', onPointerUp);
+                    window.addEventListener('pointercancel', onPointerUp);
+                });
+                
+                // Passa a rolagem para a página principal quando chegar no topo/fim ou sem overflow
+                extratoEl.addEventListener('wheel', (e) => {
+                    const semOverflow = extratoEl.scrollHeight <= extratoEl.clientHeight + 1;
+                    const noTopo = extratoEl.scrollTop <= 0 && e.deltaY < 0;
+                    const noFundo = extratoEl.scrollTop + extratoEl.clientHeight >= extratoEl.scrollHeight - 1 && e.deltaY > 0;
+                    if (semOverflow || noTopo || noFundo) {
+                        window.scrollBy({ top: e.deltaY, left: 0, behavior: 'auto' });
+                    }
+                }, { passive: true });
+            })();
             // Fechar ao pressionar a tecla Escape
             document.addEventListener('keydown', (e) => {
                 if (e.key === 'Escape' && document.body.classList.contains('edit-mode')) {
@@ -6188,6 +6819,97 @@
         }
 
         window.addEventListener('DOMContentLoaded', init);
+
+        // Continuidade de scroll no celular (evita travar na caixinha de Gastos/Ganhos por Categoria)
+        (function setupCategoryScrollChain() {
+            const listIds = ['categoryValuesList', 'expensesCategoryList', 'gainsCategoryList'];
+
+            function getScrollableTarget(startEl) {
+                let node = startEl;
+                while (node && node !== document.body && node !== document.documentElement) {
+                    if (node.classList && (node.classList.contains('overflow-y-auto') || getComputedStyle(node).overflowY === 'auto')) {
+                        if (node.scrollHeight > node.clientHeight + 1) return node;
+                    }
+                    if (listIds.includes(node.id)) break;
+                    node = node.parentElement;
+                }
+                return null;
+            }
+
+            let lastY = 0;
+            let activeEl = null;
+
+            listIds.forEach(id => {
+                const listEl = document.getElementById(id);
+                if (!listEl) return;
+
+                listEl.addEventListener('touchstart', (e) => {
+                    if (!e.touches || e.touches.length !== 1) return;
+                    lastY = e.touches[0].clientY;
+                    activeEl = getScrollableTarget(e.target);
+                }, { passive: true });
+
+                listEl.addEventListener('touchmove', (e) => {
+                    if (!e.touches || e.touches.length !== 1) return;
+                    const currentY = e.touches[0].clientY;
+                    const deltaY = lastY - currentY; // > 0 = arrastando para cima (descer página)
+                    lastY = currentY;
+
+                    if (!activeEl) return;
+
+                    const atTop = activeEl.scrollTop <= 0;
+                    const atBottom = activeEl.scrollTop + activeEl.clientHeight >= activeEl.scrollHeight - 1;
+
+                    if ((deltaY > 0 && atBottom) || (deltaY < 0 && atTop)) {
+                        e.preventDefault();
+
+                        const parentList = activeEl.closest('ul[id$="List"]');
+                        if (parentList && parentList !== activeEl && parentList.scrollHeight > parentList.clientHeight + 1) {
+                            const pAtTop = parentList.scrollTop <= 0;
+                            const pAtBottom = parentList.scrollTop + parentList.clientHeight >= parentList.scrollHeight - 1;
+                            if ((deltaY > 0 && !pAtBottom) || (deltaY < 0 && !pAtTop)) {
+                                parentList.scrollTop += deltaY;
+                                return;
+                            }
+                        }
+
+                        window.scrollBy(0, deltaY);
+                    }
+                }, { passive: false });
+
+                listEl.addEventListener('touchend', () => {
+                    activeEl = null;
+                }, { passive: true });
+
+                // Continuidade de scroll para a rodinha do mouse / trackpad
+                listEl.addEventListener('wheel', (e) => {
+                    const targetScroll = getScrollableTarget(e.target);
+                    if (!targetScroll) return;
+
+                    const deltaY = e.deltaY;
+                    if (deltaY === 0) return;
+
+                    const atTop = targetScroll.scrollTop <= 0;
+                    const atBottom = targetScroll.scrollTop + targetScroll.clientHeight >= targetScroll.scrollHeight - 1;
+
+                    if ((deltaY > 0 && atBottom) || (deltaY < 0 && atTop)) {
+                        e.preventDefault();
+
+                        const parentList = targetScroll.closest('ul[id$="List"]');
+                        if (parentList && parentList !== targetScroll && parentList.scrollHeight > parentList.clientHeight + 1) {
+                            const pAtTop = parentList.scrollTop <= 0;
+                            const pAtBottom = parentList.scrollTop + parentList.clientHeight >= parentList.scrollHeight - 1;
+                            if ((deltaY > 0 && !pAtBottom) || (deltaY < 0 && !pAtTop)) {
+                                parentList.scrollTop += deltaY;
+                                return;
+                            }
+                        }
+
+                        window.scrollBy(0, deltaY);
+                    }
+                }, { passive: false });
+            });
+        })();
     </script>
 </body>
 </html>
