@@ -1349,22 +1349,24 @@
         }
         /* FX de números subindo/descendo (count-up / count-down) */
         @keyframes fdValuePopUp {
-            0% { transform: scale(1); filter: brightness(1); }
-            30% { transform: scale(1.045); color: #10b981; filter: brightness(1.15); }
-            100% { transform: scale(1); filter: brightness(1); }
+            0%   { transform: scale(1);     color: #10b981; filter: brightness(1.15); }
+            12%  { transform: scale(1.045); color: #10b981; filter: brightness(1.2); }
+            65%  { transform: scale(1.01);  color: #10b981; filter: brightness(1.08); }
+            100% { transform: scale(1);     filter: brightness(1); }
         }
         @keyframes fdValuePopDown {
-            0% { transform: scale(1); filter: brightness(1); }
-            30% { transform: scale(0.975); color: #f43f5e; filter: brightness(1.1); }
-            100% { transform: scale(1); filter: brightness(1); }
+            0%   { transform: scale(1);     color: #f43f5e; filter: brightness(1.1); }
+            12%  { transform: scale(0.975); color: #f43f5e; filter: brightness(1.15); }
+            65%  { transform: scale(0.99);  color: #f43f5e; filter: brightness(1.05); }
+            100% { transform: scale(1);     filter: brightness(1); }
         }
         .fd-num-up {
             display: inline-block;
-            animation: fdValuePopUp 1.1s cubic-bezier(0.16, 1, 0.3, 1);
+            animation: fdValuePopUp 3.65s linear;
         }
         .fd-num-down {
             display: inline-block;
-            animation: fdValuePopDown 1.1s cubic-bezier(0.16, 1, 0.3, 1);
+            animation: fdValuePopDown 3.65s linear;
         }
         /* FX de slide + fade ao trocar de mês */
         @keyframes fdBlockSlideFromRight {
@@ -1394,6 +1396,20 @@
         #view-painel .fd-month-fx-prev,
         #statsGrid .fd-month-fx-prev {
             animation: fdBlockSlideFromLeft 0.48s cubic-bezier(0.16, 1, 0.3, 1) both !important;
+        }
+        /* FX de entrada suave no #bottomDock ao abrir o FinDash */
+        @keyframes fdDockSlideUp {
+            0% {
+                opacity: 0;
+                transform: translate3d(-50%, 28px, 0) scale(0.96);
+            }
+            100% {
+                opacity: 1;
+                transform: translate3d(-50%, 0, 0) scale(1);
+            }
+        }
+        #bottomDock {
+            animation: fdDockSlideUp 3.65s cubic-bezier(0.16, 1, 0.3, 1) both;
         }
     </style>
 </head>
@@ -7089,6 +7105,7 @@
                 const useGreen = invertColor ? !isUp : isUp;
                 el.classList.remove('fd-num-up', 'fd-num-down');
                 void el.offsetWidth; // Reinicia a animação mesmo em lançamentos rápidos
+                el.style.animationDuration = `${duration}ms`;
                 el.classList.add(useGreen ? 'fd-num-up' : 'fd-num-down');
             }
 
